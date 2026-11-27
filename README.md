@@ -78,6 +78,7 @@ Les tâches peuvent être créées et organisées depuis le panneau Tâches. Leu
 ## Structure du projet
 
 ```text
+.
 ├── main.js                         # Processus principal Electron, fenêtre et stockage JSON
 ├── package.json                    # Dépendances, commandes et configuration de compilation
 ├── controller/
