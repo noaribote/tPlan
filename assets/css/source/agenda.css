@@ -9,12 +9,13 @@
   --today: #e8f0ff;
   --accent: #1f7a63;
 }
- 
+
 * {
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   height: 100%;
   margin: 0;
 }
@@ -112,7 +113,7 @@ button:hover {
   min-height: 0;
   min-width: 0;
   padding: 12px 16px;
-  /* The visible custom scrollbar sits in its own adjacent column. */
+  /* La barre de défilement visible occupe une colonne à côté du calendrier. */
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: none;
@@ -132,7 +133,9 @@ button:hover {
   user-select: none;
 }
 
-#calendar-scrollbar[hidden] { display: none; }
+#calendar-scrollbar[hidden] {
+  display: none;
+}
 
 #calendar-scrollbar-thumb {
   position: absolute;
@@ -153,7 +156,8 @@ button:hover {
   cursor: grabbing;
 }
 
-.dow-row, .grid {
+.dow-row,
+.grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
 }
@@ -444,4 +448,3 @@ button:hover {
   color: var(--muted);
   text-transform: capitalize;
 }
-

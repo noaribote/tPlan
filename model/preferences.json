@@ -1,10 +1,10 @@
 {
   "theme": "clair",
-  "color": "violet",
-  "grid": "actuel",
+  "color": "noir",
+  "grid": "colonnes",
   "positions": {
-    "agenda": "left",
-    "taches": "top-right",
-    "bloc-note": "bottom-right"
+    "agenda": "bottom-right",
+    "taches": "left",
+    "bloc-note": "top-right"
   }
 }

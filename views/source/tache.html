@@ -1,191 +1,256 @@
 <!DOCTYPE html>
 <html lang="fr-FR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="../../assets/css/source/tache.css">
-  <link rel="stylesheet" href="../../assets/css/source/media.css">
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    >
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    >
+    <link rel="stylesheet" href="../../assets/css/source/tache.css">
+    <link rel="stylesheet" href="../../assets/css/source/media.css">
+  </head>
+  <body>
 
-  <header class="app-header">
-    <h1>Mes tâches</h1>
-    <div class="app-header-actions">
-      <p class="task-count" id="task-count">0 tâche</p>
-      <button type="button" class="btn-icon archive-nav-button" id="ouvrirArchives" aria-label="Afficher les tâches archivées" title="Tâches archivées"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></button>
-      <button type="button" class="btn btn-primary" id="open-modal">Nouvelle tâche</button>
-    </div>
-  </header>
-
-  <main>
-    <p class="empty-state" id="empty-state" hidden>
-      Aucune tâche pour le moment. Cliquez sur « Nouvelle tâche » pour commencer.
-    </p>
-
-    <!-- Les tâches seront injectées ici par le JS (déjà triées : deadline, puis priorité) -->
-    <ul class="task-list" id="task-list"></ul>
-
-  <!-- ===== Fenêtre modale : ajout d'une tâche ===== -->
-  <dialog class="modal" id="task-modal" aria-labelledby="modal-title">
-    <form id="task-form">
-      <div class="modal-head">
-        <h2 id="modal-title">Nouvelle tâche</h2>
-        <button type="button" class="btn-icon" id="close-modal" aria-label="Fermer">×</button>
+    <header class="app-header">
+      <h1>Mes tâches</h1>
+      <div class="app-header-actions">
+        <p class="task-count" id="task-count">0 tâche</p>
+        <button
+          type="button"
+          class="btn-icon archive-nav-button"
+          id="ouvrirArchives"
+          aria-label="Afficher les tâches archivées"
+          title="Tâches archivées"
+        >
+          <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn btn-primary" id="open-modal">Nouvelle tâche</button>
       </div>
+    </header>
 
-      <div class="modal-body">
+    <main>
+      <p class="empty-state" id="empty-state" hidden>
+        Aucune tâche pour le moment. Cliquez sur « Nouvelle tâche » pour commencer.
+      </p>
 
-        <div class="field">
-          <label for="task-name">Nom de la tâche</label>
-          <input type="text" id="task-name" name="name" required maxlength="80">
-        </div>
+      <!-- Les tâches seront injectées ici par le JS (déjà triées : deadline, puis priorité) -->
+      <ul class="task-list" id="task-list"></ul>
 
-        <div class="field">
-          <label for="task-desc">Description</label>
-          <textarea id="task-desc" name="description" rows="2" required maxlength="200"></textarea>
-        </div>
-
-        <fieldset class="field choice-group">
-          <legend>Priorité</legend>
-          <div class="choices">
-            <label class="choice prio-standard">
-              <input type="radio" name="priority" value="standard" required>
-              <span class="priority-square"></span> Standard
-            </label>
-            <label class="choice prio-moyen">
-              <input type="radio" name="priority" value="moyen">
-              <span class="priority-square"></span> Moyen
-            </label>
-            <label class="choice prio-urgent">
-              <input type="radio" name="priority" value="urgent">
-              <span class="priority-square"></span> Urgent
-            </label>
+      <!-- ===== Fenêtre modale : ajout d'une tâche ===== -->
+      <dialog class="modal" id="task-modal" aria-labelledby="modal-title">
+        <form id="task-form">
+          <div class="modal-head">
+            <h2 id="modal-title">Nouvelle tâche</h2>
+            <button type="button" class="btn-icon" id="close-modal" aria-label="Fermer">×</button>
           </div>
-        </fieldset>
 
-        <fieldset class="field choice-group">
-          <legend>Catégorie</legend>
-          <div class="choices">
-            <label class="choice">
-              <input type="radio" name="category" value="professionnel" required> Professionnel
-            </label>
-            <label class="choice">
-              <input type="radio" name="category" value="personnel"> Personnel
-            </label>
-          </div>
-        </fieldset>
+          <div class="modal-body">
 
-        <fieldset class="optional">
-          <legend>Facultatif</legend>
-
-          <div class="date-grid">
             <div class="field">
-              <label for="task-start">Date de début</label>
-              <input type="date" id="task-start" name="start">
+              <label for="task-name">Nom de la tâche</label>
+              <input type="text" id="task-name" name="name" required maxlength="80">
             </div>
+
             <div class="field">
-              <label for="task-end">Date de fin</label>
-              <input type="date" id="task-end" name="end">
+              <label for="task-desc">Description</label>
+              <textarea id="task-desc" name="description" rows="2" required maxlength="200"></textarea>
             </div>
-            <div class="field">
-              <label for="task-deadline">Deadline</label>
-              <input type="date" id="task-deadline" name="deadline">
-            </div>
+
+            <fieldset class="field choice-group">
+              <legend>Priorité</legend>
+              <div class="choices">
+                <label class="choice prio-standard">
+                  <input type="radio" name="priority" value="standard" required>
+                  <span class="priority-square"></span> Standard
+                </label>
+                <label class="choice prio-moyen">
+                  <input type="radio" name="priority" value="moyen">
+                  <span class="priority-square"></span> Moyen
+                </label>
+                <label class="choice prio-urgent">
+                  <input type="radio" name="priority" value="urgent">
+                  <span class="priority-square"></span> Urgent
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field choice-group">
+              <legend>Catégorie</legend>
+              <div class="choices">
+                <label class="choice">
+                  <input type="radio" name="category" value="professionnel" required> Professionnel
+                </label>
+                <label class="choice">
+                  <input type="radio" name="category" value="personnel"> Personnel
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="optional">
+              <legend>Facultatif</legend>
+
+              <div class="date-grid">
+                <div class="field">
+                  <label for="task-start">Date de début</label>
+                  <input type="date" id="task-start" name="start">
+                </div>
+                <div class="field">
+                  <label for="task-end">Date de fin</label>
+                  <input type="date" id="task-end" name="end">
+                </div>
+                <div class="field">
+                  <label for="task-deadline">Deadline</label>
+                  <input type="date" id="task-deadline" name="deadline">
+                </div>
+              </div>
+
+              <div class="field">
+                <span class="field-label">Liste à cocher</span>
+                <ul class="comment-fields" id="comment-fields">
+                  <!-- Les lignes sont ajoutées par le JS à partir du <template> ci-dessous -->
+                </ul>
+                <button type="button" class="btn btn-ghost" id="add-comment">Ajouter un élément</button>
+              </div>
+            </fieldset>
+
           </div>
 
-          <div class="field">
-            <span class="field-label">Liste à cocher</span>
-            <ul class="comment-fields" id="comment-fields">
-              <!-- Les lignes sont ajoutées par le JS à partir du <template> ci-dessous -->
-            </ul>
-            <button type="button" class="btn btn-ghost" id="add-comment">Ajouter un élément</button>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-ghost" id="cancel-modal">Annuler</button>
+            <button type="submit" class="btn btn-primary">Ajouter la tâche</button>
           </div>
-        </fieldset>
+        </form>
+      </dialog>
 
-      </div>
+      <dialog
+        class="modal"
+        id="delete-modal"
+        aria-labelledby="delete-title"
+        aria-describedby="delete-message"
+      >
+        <form method="dialog" id="delete-form">
+          <div class="modal-head">
+            <h2 id="delete-title">Supprimer cette tâche ?</h2>
+          </div>
+          <div class="modal-body">
+            <p id="delete-message">
+              Voulez-vous vraiment <span id="delete-action">supprimer</span>
+              la tâche « <strong id="delete-task-name"></strong> » ?
+              <span id="delete-consequence">Cette action est définitive : la tâche et sa liste à cocher ne pourront pas être récupérées.</span>
+            </p>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-ghost" id="cancel-delete" autofocus>Annuler</button>
+            <button type="submit" class="btn btn-danger" id="confirm-delete">Supprimer définitivement</button>
+          </div>
+        </form>
+      </dialog>
 
-      <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" id="cancel-modal">Annuler</button>
-        <button type="submit" class="btn btn-primary">Ajouter la tâche</button>
-      </div>
-    </form>
-  </dialog>
+      <!-- ===== Modèles utilisés par le JS ===== -->
+      <template id="comment-field-template">
+        <li class="comment-field">
+          <input
+            type="text"
+            name="comment"
+            placeholder="Ex. : Appeler le fournisseur"
+            aria-label="Texte du commentaire"
+          >
+          <button
+            type="button"
+            class="btn-icon remove-comment"
+            aria-label="Supprimer ce commentaire"
+          >
+            ×
+          </button>
+        </li>
+      </template>
 
-  <dialog class="modal" id="delete-modal" aria-labelledby="delete-title" aria-describedby="delete-message">
-    <form method="dialog" id="delete-form">
-      <div class="modal-head"><h2 id="delete-title">Supprimer cette tâche ?</h2></div>
-      <div class="modal-body">
-        <p id="delete-message">Voulez-vous vraiment <span id="delete-action">supprimer</span> la tâche « <strong id="delete-task-name"></strong> » ? <span id="delete-consequence">Cette action est définitive : la tâche et sa liste à cocher ne pourront pas être récupérées.</span></p>
-      </div>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" id="cancel-delete" autofocus>Annuler</button>
-        <button type="submit" class="btn btn-danger" id="confirm-delete">Supprimer définitivement</button>
-      </div>
-    </form>
-  </dialog>
+      <template id="task-template">
+        <li class="task">
+          <div class="task-head">
+            <span class="priority-square"></span>
+            <h2 class="task-title"></h2>
+            <span class="badge"></span>
+            <button
+              type="button"
+              class="task-archive"
+              aria-label="Archiver cette tâche"
+              title="Archiver"
+            >
+              <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p class="task-desc"></p>
+          <dl class="task-dates">
+            <div class="date-start">
+              <dt>Début</dt>
+              <dd></dd>
+            </div>
+            <div class="date-end">
+              <dt>Fin</dt>
+              <dd></dd>
+            </div>
+            <div class="date-deadline is-deadline">
+              <dt>Deadline</dt>
+              <dd></dd>
+            </div>
+          </dl>
+          <div class="progress">
+            <p class="progress-label">Progression des tâches</p>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              aria-label="Avancement de la tâche"
+            >
+              <div class="progress-fill"></div>
+            </div>
+            <span class="progress-value"></span>
+          </div>
+          <ul class="checklist"></ul>
+          <div class="task-foot">
+            <details class="task-status">
+              <summary class="btn btn-ghost">
+                <span class="status-label">À faire</span><span aria-hidden="true">☰</span>
+              </summary>
+              <div class="status-options" role="group" aria-label="Statut de la tâche">
+                <button type="button" data-status="todo">À faire</button>
+                <button type="button" data-status="in-progress">En cours</button>
+                <button type="button" data-status="done">Terminé</button>
+              </div>
+            </details>
+            <button type="button" class="btn btn-ghost btn-edit">Modifier</button>
+            <button type="button" class="btn btn-danger btn-delete">Supprimer</button>
+            <button type="button" class="btn btn-validate">Valider la tâche</button>
+          </div>
+        </li>
+      </template>
 
-  <!-- ===== Modèles utilisés par le JS ===== -->
-  <template id="comment-field-template">
-    <li class="comment-field">
-      <input type="text" name="comment" placeholder="Ex. : Appeler le fournisseur" aria-label="Texte du commentaire">
-      <button type="button" class="btn-icon remove-comment" aria-label="Supprimer ce commentaire">×</button>
-    </li>
-  </template>
-
-  <template id="task-template">
-    <li class="task">
-      <div class="task-head">
-        <span class="priority-square"></span>
-        <h2 class="task-title"></h2>
-        <span class="badge"></span>
-        <button type="button" class="task-archive" aria-label="Archiver cette tâche" title="Archiver"><i class="fa-solid fa-box-archive" aria-hidden="true"></i></button>
-      </div>
-      <p class="task-desc"></p>
-      <dl class="task-dates">
-        <div class="date-start"><dt>Début</dt><dd></dd></div>
-        <div class="date-end"><dt>Fin</dt><dd></dd></div>
-        <div class="date-deadline is-deadline"><dt>Deadline</dt><dd></dd></div>
-      </dl>
-      <div class="progress">
-        <p class="progress-label">Progression des tâches</p>
-        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Avancement de la tâche">
-          <div class="progress-fill"></div>
+      <dialog class="modal" id="archive-modal" aria-labelledby="archive-title">
+        <div class="modal-head">
+          <h2 id="archive-title">Tâches archivées</h2>
+          <button type="button" class="btn-icon" id="close-archive-modal" aria-label="Fermer">×</button>
         </div>
-        <span class="progress-value"></span>
-      </div>
-      <ul class="checklist"></ul>
-      <div class="task-foot">
-        <details class="task-status">
-          <summary class="btn btn-ghost"><span class="status-label">À faire</span><span aria-hidden="true">☰</span></summary>
-          <div class="status-options" role="group" aria-label="Statut de la tâche">
-            <button type="button" data-status="todo">À faire</button>
-            <button type="button" data-status="in-progress">En cours</button>
-            <button type="button" data-status="done">Terminé</button>
-          </div>
-        </details>
-        <button type="button" class="btn btn-ghost btn-edit">Modifier</button>
-        <button type="button" class="btn btn-danger btn-delete">Supprimer</button>
-        <button type="button" class="btn btn-validate">Valider la tâche</button>
-      </div>
-    </li>
-  </template>
+        <div class="modal-body archive-modal-body">
+          <p class="empty-state" id="archive-empty-state" hidden>Aucune tâche archivée.</p>
+          <ul class="task-list" id="archive-task-list"></ul>
+        </div>
+      </dialog>
 
-  <dialog class="modal" id="archive-modal" aria-labelledby="archive-title">
-    <div class="modal-head">
-      <h2 id="archive-title">Tâches archivées</h2>
-      <button type="button" class="btn-icon" id="close-archive-modal" aria-label="Fermer">×</button>
-    </div>
-    <div class="modal-body archive-modal-body">
-      <p class="empty-state" id="archive-empty-state" hidden>Aucune tâche archivée.</p>
-      <ul class="task-list" id="archive-task-list"></ul>
-    </div>
-  </dialog>
-
-  <script type="module" src="../scripts/tache.js"></script>
-</body>
+      <script type="module" src="../scripts/tache.js"></script>
+    </main>
+  </body>
 </html>

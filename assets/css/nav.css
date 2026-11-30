@@ -99,11 +99,13 @@
   --preferences-accent: #65754b;
 }
 
-:root[data-theme="sombre"] .cell.other, :root[data-theme="vintage"] .cell.other {
+:root[data-theme="sombre"] .cell.other,
+:root[data-theme="vintage"] .cell.other {
   background: var(--bg);
 }
 
-:root[data-theme="sombre"] :is(input, textarea), :root[data-theme="vintage"] :is(input, textarea) {
+:root[data-theme="sombre"] :is(input, textarea),
+:root[data-theme="vintage"] :is(input, textarea) {
   background: var(--card, var(--carte));
   color: var(--text, var(--encre));
 }
@@ -157,7 +159,8 @@
   margin-bottom: 8px;
 }
 
-.preferences-header p, .preferences-hint {
+.preferences-header p,
+.preferences-hint {
   color: var(--preferences-muted);
   font-size: .88rem;
 }
@@ -244,13 +247,16 @@
 
 .PlacementIframes[data-grid="inverse"] {
   grid-template-columns: 2fr 1fr;
-  grid-template-areas: "top left" "bottom left";
+  grid-template-areas:
+    "top left"
+    "bottom left";
 }
 
 .PlacementIframes[data-grid="colonnes"] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: 1fr;
-  grid-template-areas: "left top bottom";
+  grid-template-areas:
+    "left top bottom";
 }
 
 /* Harmoniser les commandes avec la palette vintage, même en mode éditeur. */
@@ -265,71 +271,140 @@
   outline-offset: 3px;
 }
 
-
 /* La couleur principale est indépendante du thème. */
-.preferences-colors { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
-.preferences-colors .preference-preview { height: 48px; }
-:root[data-color="jaune"] { --chosen-accent: #927000; --chosen-bright: #e2b62e; }
-:root[data-color="noir"] { --chosen-accent: #242424; --chosen-bright: #a3a3a3; }
-:root[data-color="violet"] { --chosen-accent: #7543b7; --chosen-bright: #b58ae9; }
-:root[data-color="bleu"] { --chosen-accent: #2869b5; --chosen-bright: #78b3f2; }
+.preferences-colors {
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+}
+
+.preferences-colors .preference-preview {
+  height: 48px;
+}
+
+:root[data-color="jaune"] {
+  --chosen-accent: #927000;
+  --chosen-bright: #e2b62e;
+}
+
+:root[data-color="noir"] {
+  --chosen-accent: #242424;
+  --chosen-bright: #a3a3a3;
+}
+
+:root[data-color="violet"] {
+  --chosen-accent: #7543b7;
+  --chosen-bright: #b58ae9;
+}
+
+:root[data-color="bleu"] {
+  --chosen-accent: #2869b5;
+  --chosen-bright: #78b3f2;
+}
+
 :root[data-color]:not([data-color="vert"]) {
-    --accent: var(--chosen-accent);
-    --preferences-accent: var(--chosen-accent);
-    --accent-dark: var(--chosen-accent);
-    --accent-soft: color-mix(in srgb, var(--chosen-accent) 14%, var(--preferences-surface));
-    --accent-clair: var(--accent-soft);
-    --today: var(--accent-soft);
-    --bg-color-whitegrey: color-mix(in srgb, var(--chosen-accent) 12%, var(--preferences-surface));
+  --accent: var(--chosen-accent);
+  --preferences-accent: var(--chosen-accent);
+  --accent-dark: var(--chosen-accent);
+  --accent-soft: color-mix(in srgb, var(--chosen-accent) 14%, var(--preferences-surface));
+  --accent-clair: var(--accent-soft);
+  --today: var(--accent-soft);
+  --bg-color-whitegrey: color-mix(in srgb, var(--chosen-accent) 12%, var(--preferences-surface));
 }
+
 :root[data-theme="sombre"][data-color]:not([data-color="vert"]) {
-    --bg-color-white: #16181c; --bg: #16181c; --fond: #16181c;
-    --card: #22252b; --surface: #22252b; --carte: #22252b;
-    --preferences-surface: #22252b;
-    --text: #f1f2f5; --ink: #f1f2f5; --encre: #f1f2f5;
-    --muted: #b0b5bf; --encre-douce: #b0b5bf; --preferences-muted: #b0b5bf;
-    --preferences-text: #f1f2f5;
-    --line: #474c55; --bordure: #474c55; --preferences-line: #474c55;
-    --accent: var(--chosen-bright); --accent-dark: var(--chosen-bright);
-    --preferences-accent: var(--chosen-bright);
+  --bg-color-white: #16181c;
+  --bg: #16181c;
+  --fond: #16181c;
+  --card: #22252b;
+  --surface: #22252b;
+  --carte: #22252b;
+  --preferences-surface: #22252b;
+  --text: #f1f2f5;
+  --ink: #f1f2f5;
+  --encre: #f1f2f5;
+  --muted: #b0b5bf;
+  --encre-douce: #b0b5bf;
+  --preferences-muted: #b0b5bf;
+  --preferences-text: #f1f2f5;
+  --line: #474c55;
+  --bordure: #474c55;
+  --preferences-line: #474c55;
+  --accent: var(--chosen-bright);
+  --accent-dark: var(--chosen-bright);
+  --preferences-accent: var(--chosen-bright);
 }
+
 :root[data-color] #baredenavigation button,
 :root[data-color] #toggleEditMode,
 :root[data-color] .tile-controls button {
-    background: var(--preferences-accent) !important;
-    color: #fff;
+  background: var(--preferences-accent) !important;
+  color: #fff;
 }
+
 :root[data-color] #toggleEditMode[aria-pressed="true"] {
-    outline: 2px solid var(--preferences-accent); outline-offset: 3px;
-    filter: brightness(1.15);
+  outline: 2px solid var(--preferences-accent);
+  outline-offset: 3px;
+  filter: brightness(1.15);
 }
+
 :root[data-theme="sombre"][data-color]:not([data-color="vert"]) :is(.btn-primary, .btn-ajouter, .btn-enregistrer, .progress-fill),
 :root[data-theme="sombre"][data-color]:not([data-color="vert"]) #baredenavigation button,
 :root[data-theme="sombre"][data-color]:not([data-color="vert"]) #toggleEditMode,
 :root[data-theme="sombre"][data-color]:not([data-color="vert"]) .tile-controls button {
-    background: var(--chosen-accent) !important;
-    color: #fff;
+  background: var(--chosen-accent) !important;
+  color: #fff;
 }
 
 /* Colorer les silhouettes des dispositions avec la couleur sélectionnée. */
 :is(.preview-actuel, .preview-inverse, .preview-colonnes) {
-    background-color: var(--chosen-accent, var(--preferences-accent));
-    background-image: none;
-    -webkit-mask: var(--layout-preview) center / 100% 100% no-repeat;
-    mask: var(--layout-preview) center / 100% 100% no-repeat;
+  background-color: var(--chosen-accent, var(--preferences-accent));
+  background-image: none;
+  -webkit-mask: var(--layout-preview) center / 100% 100% no-repeat;
+  mask: var(--layout-preview) center / 100% 100% no-repeat;
 }
-.preview-actuel { --layout-preview: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='%231f7a63'%3E%3Crect x='8' y='8' width='32' height='64' rx='4'/%3E%3Crect x='46' y='8' width='66' height='29' rx='4'/%3E%3Crect x='46' y='43' width='66' height='29' rx='4'/%3E%3C/g%3E%3C/svg%3E"); }
-.preview-inverse { --layout-preview: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='%231f7a63'%3E%3Crect x='80' y='8' width='32' height='64' rx='4'/%3E%3Crect x='8' y='8' width='66' height='29' rx='4'/%3E%3Crect x='8' y='43' width='66' height='29' rx='4'/%3E%3C/g%3E%3C/svg%3E"); }
-.preview-colonnes { --layout-preview: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='%231f7a63'%3E%3Crect x='8' y='8' width='31' height='64' rx='4'/%3E%3Crect x='45' y='8' width='30' height='64' rx='4'/%3E%3Crect x='81' y='8' width='31' height='64' rx='4'/%3E%3C/g%3E%3C/svg%3E"); }
+
+.preview-actuel {
+  --layout-preview: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='%231f7a63'%3E%3Crect x='8' y='8' width='32' height='64' rx='4'/%3E%3Crect x='46' y='8' width='66' height='29' rx='4'/%3E%3Crect x='46' y='43' width='66' height='29' rx='4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.preview-inverse {
+  --layout-preview: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='%231f7a63'%3E%3Crect x='80' y='8' width='32' height='64' rx='4'/%3E%3Crect x='8' y='8' width='66' height='29' rx='4'/%3E%3Crect x='8' y='43' width='66' height='29' rx='4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.preview-colonnes {
+  --layout-preview: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Cg fill='%231f7a63'%3E%3Crect x='8' y='8' width='31' height='64' rx='4'/%3E%3Crect x='45' y='8' width='30' height='64' rx='4'/%3E%3Crect x='81' y='8' width='31' height='64' rx='4'/%3E%3C/g%3E%3C/svg%3E");
+}
 
 /* Couleurs supplémentaires, avec variantes pour les accents du thème sombre. */
-:root[data-color="bordeaux"] { --chosen-accent: #852c48; --chosen-bright: #df91aa; }
-:root[data-color="rouge"] { --chosen-accent: #bd3434; --chosen-bright: #f38d8d; }
-:root[data-color="orange"] { --chosen-accent: #b85c16; --chosen-bright: #f4ad70; }
-:root[data-color="magenta"] { --chosen-accent: #ae287b; --chosen-bright: #ed8ac9; }
-:root[data-color="cyan"] { --chosen-accent: #087b8c; --chosen-bright: #70d4e3; }
-:root[data-color="gris"] { --chosen-accent: #606773; --chosen-bright: #bfc5cf; }
+:root[data-color="bordeaux"] {
+  --chosen-accent: #852c48;
+  --chosen-bright: #df91aa;
+}
+
+:root[data-color="rouge"] {
+  --chosen-accent: #bd3434;
+  --chosen-bright: #f38d8d;
+}
+
+:root[data-color="orange"] {
+  --chosen-accent: #b85c16;
+  --chosen-bright: #f4ad70;
+}
+
+:root[data-color="magenta"] {
+  --chosen-accent: #ae287b;
+  --chosen-bright: #ed8ac9;
+}
+
+:root[data-color="cyan"] {
+  --chosen-accent: #087b8c;
+  --chosen-bright: #70d4e3;
+}
+
+:root[data-color="gris"] {
+  --chosen-accent: #606773;
+  --chosen-bright: #bfc5cf;
+}
 
 :root[data-theme="sombre"][data-color="noir"] .progress-fill {
-    background: #fff !important;
+  background: #fff !important;
 }

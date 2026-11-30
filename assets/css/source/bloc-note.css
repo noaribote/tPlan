@@ -1,5 +1,4 @@
 @import url('keyframes.css');
-
 /* ---------- Variables (couleurs et réglages modifiables ici) ---------- */
 :root {
   --fond: transparent;
@@ -174,7 +173,8 @@ body {
   line-height: 1;
 }
 
-.modal__fermer:hover, .btn-annuler:hover {
+.modal__fermer:hover,
+.btn-annuler:hover {
   border-color: var(--encre);
 }
 

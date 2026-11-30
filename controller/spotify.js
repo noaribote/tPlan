@@ -3,7 +3,14 @@ import { toSpotifyEmbedUrl } from "./services/spotify.js";
 
 export { toSpotifyEmbedUrl };
 
-export async function saveSpotifyLink(url) {
+/**
+ * Sauvegarde le lien Spotify en conservant les autres données de l’application.
+ * @param {string} spotifyLink - Lien Spotify saisi par l’utilisateur.
+ */
+export async function saveSpotifyLink(spotifyLink) {
   const appData = await readData("app");
-  await writeData("app", { ...appData, spotify: url.trim() });
+  const updatedAppData = { ...appData };
+  updatedAppData.spotify = spotifyLink.trim();
+
+  await writeData("app", updatedAppData);
 }

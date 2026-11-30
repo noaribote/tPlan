@@ -1,3 +1,4 @@
+import { diagnoseData, readData, writeData } from "./app-data.js";
 import {
   archiveTask,
   createTaskRecord,
@@ -28,15 +29,31 @@ export {
   validateTaskDates
 };
 
+/**
+ * Charge les tâches et renvoie une liste vide si les données ne sont pas un tableau.
+ */
 export async function readTasks() {
-  const tasks = await window.tplanData.read("tasks");
-  return Array.isArray(tasks) ? tasks : [];
+  const tasks = await readData("tasks");
+
+  if (Array.isArray(tasks)) {
+    return tasks;
+  }
+
+  return [];
 }
 
+/**
+ * Transmet la liste des tâches au stockage local pour la sauvegarder.
+ * @param {Object[]} tasks - Tâches à traiter.
+ */
 export function writeTasks(tasks) {
-  return window.tplanData.write("tasks", tasks);
+  return writeData("tasks", tasks);
 }
 
+/**
+ * Obtient le diagnostic des fichiers pour expliquer une erreur de stockage.
+ * @returns {Promise<Object>} Diagnostic du stockage local.
+ */
 export function diagnoseStorage() {
-  return window.tplanData.diagnose();
+  return diagnoseData();
 }

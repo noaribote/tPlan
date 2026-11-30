@@ -1,20 +1,28 @@
-/**
- * Types métier partagés pour la documentation ; aucune importation à l’exécution.
- * @typedef {import('../../controller/types').AppData} AppData
- */
 import { saveSpotifyLink, toSpotifyEmbedUrl } from "../../controller/spotify.js";
+
 /**
- * Valide une URL open.spotify.com, charge sa version intégrée et déclenche la sauvegarde du lien dans les données de l’application.
- * @param {string} url - URL Spotify saisie.
- * @returns {boolean} true si le lecteur est chargé, false si le lecteur ou le lien est invalide ; la sauvegarde reste asynchrone.
- * @description Types utilisés : string, boolean, HTMLElement, URL, number.
+ * Charge un lien Spotify valide dans le lecteur et déclenche sa sauvegarde.
+ * @param {string} spotifyLink - Lien Spotify saisi par l’utilisateur.
+ * @returns {boolean} true si le lecteur a reçu une URL valide, sinon false.
  */
-export function chargerSpotify(url) {
-  const player = document.getElementById("playerSpotify");
-  if (!player || !url) return false;
-  const embedUrl = toSpotifyEmbedUrl(url);
-  if (!embedUrl) return false;
-  player.src = embedUrl;
-  saveSpotifyLink(url).catch(console.error);
+export function chargerSpotify(spotifyLink) {
+  const spotifyPlayer = document.getElementById("playerSpotify");
+
+  if (!spotifyPlayer || !spotifyLink) {
+    return false;
+  }
+
+  const embedUrl = toSpotifyEmbedUrl(spotifyLink);
+
+  if (!embedUrl) {
+    return false;
+  }
+
+  spotifyPlayer.src = embedUrl;
+  /** Signale un échec de sauvegarde du lien Spotify. */
+  saveSpotifyLink(spotifyLink).catch(function (error) {
+    console.error(error);
+  });
+
   return true;
 }

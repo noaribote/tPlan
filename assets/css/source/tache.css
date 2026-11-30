@@ -1,5 +1,4 @@
 @import url('keyframes.css');
-
 :root {
   --bg: white;
   --surface: #ffffff;
@@ -17,7 +16,9 @@
 }
 
 /* ============ Base ============ */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -40,7 +41,13 @@ body {
   line-height: 1.5;
 }
 
-h1, h2, p, ul, dl, dd, fieldset {
+h1,
+h2,
+p,
+ul,
+dl,
+dd,
+fieldset {
   margin: 0;
   padding: 0;
 }
@@ -180,15 +187,18 @@ main {
 }
 
 /* ============ Petite case de priorité ============ */
-.priority-standard, .prio-standard {
+.priority-standard,
+.prio-standard {
   --prio: var(--prio-standard);
 }
 
-.priority-moyen,    .prio-moyen {
+.priority-moyen,
+.prio-moyen {
   --prio: var(--prio-moyen);
 }
 
-.priority-urgent,   .prio-urgent {
+.priority-urgent,
+.prio-urgent {
   --prio: var(--prio-urgent);
 }
 
@@ -242,7 +252,9 @@ main {
   opacity: 1;
 }
 
-.task-restore { color: var(--accent-dark); }
+.task-restore {
+  color: var(--accent-dark);
+}
 
 .task-title {
   flex: 1;

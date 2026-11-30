@@ -1,297 +1,276 @@
+import {
+  createNote,
+  diagnoseStorage,
+  readNotes,
+  updateNote,
+  writeNotes
+} from "../../controller/bloc-note.js";
+
+const notesList = document.getElementById("liste");
+const notesCount = document.getElementById("compteur");
+const emptyState = document.getElementById("empty-state");
+const noteDialog = document.getElementById("note-modal");
+const noteForm = document.getElementById("formulaire");
+const titleInput = document.getElementById("titre");
+const contentInput = document.getElementById("contenu");
+const dialogTitle = document.getElementById("modal-titre");
+const submitButton = noteForm.querySelector('[type="submit"]');
+const deleteDialog = document.getElementById("delete-modal");
+const confirmDeleteButton = document.getElementById("confirm-delete");
+
+let deletingNoteId = null;
+let editingNoteId = null;
+let notes = [];
+let notesLoadPromise;
+
 /**
- * Types métier partagés pour la documentation ; aucune importation à l’exécution.
- * @typedef {import('../../controller/types').Note} Note
- * @typedef {import('../../controller/types').JsonValue} JsonValue
+ * Sauvegarde les notes et transmet l’erreur à l’appelant si l’enregistrement échoue.
  */
-"use strict";
-import { createNote, diagnoseStorage, readNotes, updateNote, writeNotes } from "../../controller/bloc-note.js";
+async function saveNotes() {
+  try {
+    await writeNotes(notes);
+  } catch (error) {
+    console.error("Impossible d’enregistrer les notes :", error);
+    throw error;
+  }
+}
 
-    const list = document.getElementById("liste");
-    const count = document.getElementById("compteur");
-    const emptyState = document.getElementById("empty-state");
-    const modal = document.getElementById("note-modal");
-    const form = document.getElementById("formulaire");
-    const titleInput = document.getElementById("titre");
-    const contentInput = document.getElementById("contenu");
-    const modalTitle = document.getElementById("modal-titre");
-    const submitButton = form.querySelector('[type="submit"]');
-    const deleteModal = document.getElementById("delete-modal");
-    const confirmDelete = document.getElementById("confirm-delete");
-    let deletingId = null;
-    let editingId = null;
-    let notes = [];
-    let notesReady;
+/**
+ * Présente la date de modification d’une note avec une date et une heure françaises.
+ * @param {string} updatedAt - Horodatage de la dernière modification.
+ * @returns {string} Date et heure présentées en français.
+ */
+function formatNoteDate(updatedAt) {
+  const dateFormat = new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "long",
+    timeStyle: "short"
+  });
 
-    /**
-     * Lit les notes via le pont Electron ; utilise une liste vide si les données ne sont pas un tableau.
-     * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-     * @returns {Promise<Note[]>} Notes chargées ; rejetée si la lecture échoue.
-     * @description Types utilisés : Promise<Note[]>, string, Note.
-     */
-    async function loadNotes() {
-      return readNotes();
-    }
+  return dateFormat.format(new Date(updatedAt));
+}
 
-    /**
-     * Enregistre la liste notes dans model/notes.json ; journalise puis propage toute erreur d’écriture.
-     * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-     * @returns {Promise<void>} Résolue après sauvegarde, rejetée en cas d’échec.
-     * @description Types utilisés : Promise<void>, string, Note.
-     */
-    async function saveNotes() {
-      try {
-        await writeNotes(notes);
-      } catch (error) {
-        console.error("Impossible d'enregistrer les notes :", error);
-        throw error;
-      }
-    }
+/**
+ * Reconstruit les cartes des notes, leurs boutons et le compteur de la page.
+ */
+function renderNotes() {
+  notesList.replaceChildren();
+  let noteLabel = "notes";
 
-    /**
-     * Formate un horodatage en date et heure françaises.
-     * @param {string} value - Horodatage ISO de la note.
-     * @returns {string} Date longue et heure courte ; lève RangeError si la date est invalide.
-     * @description Types utilisés : string, Date.
-     */
-    function formatDate(value) {
-      return new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" }).format(new Date(value));
-    }
+  if (notes.length === 1) {
+    noteLabel = "note";
+  }
 
-    /**
-     * Reconstruit les cartes des notes, leurs boutons et le compteur à partir de notes.
-     * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-     * @returns {void} Aucune valeur ; modifie le DOM et installe les événements des cartes.
-     * @description Types utilisés : void, HTMLElement, boolean, string, number, Note.
-     */
-    function renderNotes() {
-      list.replaceChildren();
-      count.textContent = `${notes.length} ${notes.length === 1 ? "note" : "notes"}`;
-      emptyState.hidden = notes.length > 0;
+  notesCount.textContent = notes.length + " " + noteLabel;
+  emptyState.hidden = notes.length > 0;
 
-      for (const note of notes) {
-        const article = document.createElement("article");
-        article.className = "note";
-        const title = document.createElement("h2");
-        title.textContent = note.title;
-        const content = document.createElement("p");
-        content.textContent = note.content;
-        const time = document.createElement("time");
-        time.dateTime = note.updatedAt;
-        time.textContent = formatDate(note.updatedAt);
-        const actions = document.createElement("div");
-        actions.className = "note__actions";
+  for (let noteIndex = 0; noteIndex < notes.length; noteIndex++) {
+    const note = notes[noteIndex];
+    const noteElement = document.createElement("article");
+    noteElement.className = "note";
 
-        const edit = document.createElement("button");
-        edit.type = "button";
-        edit.textContent = "Modifier";
-        edit.addEventListener("click",
-          /**
-           * Traite l’événement « click » de edit.
-           * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-           * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-           * @description Types utilisés : void, Note.
-           */
-          () => openModal(note));
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "supprimer";
-        remove.textContent = "Supprimer";
-        remove.addEventListener("click",
-          /**
-           * Traite l’événement « click » de remove. Ouvre la confirmation de suppression.
-           * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-           * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-           * @description Types utilisés : void, HTMLElement, string, Note.
-           */
-          () => {
-          deletingId = note.id;
-          document.getElementById("delete-note-title").textContent = note.title;
-          deleteModal.showModal();
-        });
+    // textContent affiche le texte saisi sans l’interpréter comme du HTML.
+    const titleElement = document.createElement("h2");
+    titleElement.textContent = note.title;
+    const contentElement = document.createElement("p");
+    contentElement.textContent = note.content;
+    const dateElement = document.createElement("time");
+    dateElement.dateTime = note.updatedAt;
+    dateElement.textContent = formatNoteDate(note.updatedAt);
 
-        actions.append(edit, remove);
-        article.append(title, content, time, actions);
-        list.append(article);
-      }
-    }
-
-    document.getElementById("cancel-delete").addEventListener("click",
-      /**
-       * Traite l’événement « click » de document.getElementById("cancel-delete"). Ferme le dialogue concerné lorsque les conditions sont remplies.
-       * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-       * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-       * @description Types utilisés : void.
-       */
-      () => deleteModal.close());
-    deleteModal.addEventListener("click",
-      /**
-       * Traite l’événement « click » de deleteModal. Ferme le dialogue concerné lorsque les conditions sont remplies.
-       * @param {MouseEvent} event - Événement déclenchant le traitement.
-       * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-       * @description Types utilisés : MouseEvent, void.
-       */
-      (event) => {
-      if (event.target === deleteModal) deleteModal.close();
-    });
-    deleteModal.addEventListener("close",
-      /**
-       * Traite l’événement « close » de deleteModal.
-       * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-       * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-       * @description Types utilisés : void.
-       */
-      () => { deletingId = null; });
-    document.getElementById("delete-form").addEventListener("submit",
-      /**
-       * Traite l’événement « submit » de document.getElementById("delete-form"). Ferme le dialogue concerné lorsque les conditions sont remplies. Reconstruit la liste des notes. Sauvegarde les modifications et gère les erreurs de persistance.
-       * @param {SubmitEvent} event - Événement déclenchant le traitement.
-       * @returns {Promise<void>} Résultat asynchrone ; une erreur non interceptée rejette la promesse.
-       * @description Types utilisés : SubmitEvent, Promise<void>, boolean, string, Note.
-       */
-      async (event) => {
-      event.preventDefault();
-      if (confirmDelete.disabled || !deletingId) return;
-      const previousNotes = notes;
-      notes = notes.filter(
-        /**
-         * Conserve les éléments dont l’identifiant diffère de celui à supprimer.
-         * @param {Note} note - Note courante.
-         * @returns {boolean} Résultat du test appliqué à l’élément.
-         * @description Types utilisés : Note, boolean.
-         */
-        (note) => note.id !== deletingId);
-      confirmDelete.disabled = true;
-      try {
-        await saveNotes();
-        renderNotes();
-        deleteModal.close();
-      } catch (error) {
-        notes = previousNotes;
-        renderNotes();
-        alert("Impossible de supprimer la note : " + (error.message || String(error)));
-      } finally {
-        confirmDelete.disabled = false;
-      }
+    const actionsElement = document.createElement("div");
+    actionsElement.className = "note__actions";
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Modifier";
+    /** Ouvre le formulaire de modification de cette note. */
+    editButton.addEventListener("click", function () {
+      openNoteDialog(note);
     });
 
-    /**
-     * Prépare et ouvre le formulaire de création ou de modification d’une note si le chargement est initialisé.
-     * @param {Note|null} [note] - Note à modifier, ou null pour une création.
-     * @returns {void} Aucune valeur ; modifie editingId, le formulaire et le focus.
-     * @description Types utilisés : Note|null, void, HTMLElement, string, Note.
-     */
-    function openModal(note = null) {
-      if (!notesReady) return;
-      form.reset();
-      editingId = note?.id ?? null;
-      modalTitle.textContent = editingId ? "Modifier la note" : "Ajouter une note";
-      submitButton.textContent = editingId ? "Enregistrer" : "Ajouter la note";
-      if (note) {
-        titleInput.value = note.title;
-        contentInput.value = note.content;
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "supprimer";
+    deleteButton.textContent = "Supprimer";
+    /** Mémorise la note choisie et demande confirmation avant sa suppression. */
+    deleteButton.addEventListener("click", function () {
+      deletingNoteId = note.id;
+      document.getElementById("delete-note-title").textContent = note.title;
+      deleteDialog.showModal();
+    });
+
+    actionsElement.append(editButton, deleteButton);
+    noteElement.append(titleElement, contentElement, dateElement, actionsElement);
+    notesList.append(noteElement);
+  }
+}
+
+/**
+ * Prépare et ouvre le formulaire pour ajouter une note ou modifier celle indiquée.
+ * @param {Object|null} [note] - Note à modifier, ou null pour créer une nouvelle note.
+ */
+function openNoteDialog(note = null) {
+  if (!notesLoadPromise) {
+    return;
+  }
+
+  noteForm.reset();
+  editingNoteId = null;
+
+  if (note && note.id !== undefined && note.id !== null) {
+    editingNoteId = note.id;
+  }
+
+  if (editingNoteId) {
+    dialogTitle.textContent = "Modifier la note";
+    submitButton.textContent = "Enregistrer";
+  } else {
+    dialogTitle.textContent = "Ajouter une note";
+    submitButton.textContent = "Ajouter la note";
+  }
+
+  if (note) {
+    titleInput.value = note.title;
+    contentInput.value = note.content;
+  }
+
+  noteDialog.showModal();
+  titleInput.focus();
+}
+
+// Ouverture et fermeture du formulaire.
+/** Ouvre un formulaire vide pour ajouter une note. */
+document.getElementById("ouvrir-modal").addEventListener("click", function () {
+  openNoteDialog();
+});
+
+/** Ferme le formulaire de note avec son bouton de fermeture. */
+document.getElementById("fermer-modal").addEventListener("click", function () {
+  noteDialog.close();
+});
+
+/** Ferme le formulaire sans enregistrer les champs saisis. */
+document.getElementById("annuler-modal").addEventListener("click", function () {
+  noteDialog.close();
+});
+
+/** Ferme le formulaire lorsqu’un clic cible son fond. */
+noteDialog.addEventListener("click", function (event) {
+  if (event.target === noteDialog) {
+    noteDialog.close();
+  }
+});
+
+/** Crée ou modifie la note saisie, puis sauvegarde et actualise son affichage. */
+noteForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const title = titleInput.value.trim();
+  const content = contentInput.value.trim();
+
+  if (!title || !content) {
+    return;
+  }
+
+  const noteValues = { title: title, content: content };
+
+  if (editingNoteId) {
+    for (let noteIndex = 0; noteIndex < notes.length; noteIndex++) {
+      if (notes[noteIndex].id === editingNoteId) {
+        Object.assign(notes[noteIndex], updateNote(notes[noteIndex], noteValues));
+        break;
       }
-      modal.showModal();
-      titleInput.focus();
+    }
+  } else {
+    let noteId;
+
+    if (crypto.randomUUID) {
+      noteId = crypto.randomUUID();
+    } else {
+      noteId = Date.now() + "-" + Math.random();
     }
 
-    document.getElementById("ouvrir-modal").addEventListener("click",
-      /**
-       * Traite l’événement « click » de document.getElementById("ouvrir-modal").
-       * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-       * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-       * @description Types utilisés : void.
-       */
-      () => openModal());
-    document.getElementById("fermer-modal").addEventListener("click",
-      /**
-       * Traite l’événement « click » de document.getElementById("fermer-modal"). Ferme le dialogue concerné lorsque les conditions sont remplies.
-       * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-       * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-       * @description Types utilisés : void.
-       */
-      () => modal.close());
-    document.getElementById("annuler-modal").addEventListener("click",
-      /**
-       * Traite l’événement « click » de document.getElementById("annuler-modal"). Ferme le dialogue concerné lorsque les conditions sont remplies.
-       * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
-       * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-       * @description Types utilisés : void.
-       */
-      () => modal.close());
-    modal.addEventListener("click",
-      /**
-       * Traite l’événement « click » de modal. Ferme le dialogue concerné lorsque les conditions sont remplies.
-       * @param {MouseEvent} event - Événement déclenchant le traitement.
-       * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-       * @description Types utilisés : MouseEvent, void.
-       */
-      (event) => {
-      if (event.target === modal) modal.close();
-    });
+    // La nouvelle note est placée en tête de liste.
+    notes.unshift(createNote(noteValues, noteId));
+  }
 
-    form.addEventListener("submit",
-      /**
-       * Traite l’événement « submit » de form. Ferme le dialogue concerné lorsque les conditions sont remplies. Reconstruit la liste des notes. Sauvegarde les modifications et gère les erreurs de persistance.
-       * @param {SubmitEvent} event - Événement déclenchant le traitement.
-       * @returns {Promise<void>} Résultat asynchrone ; une erreur non interceptée rejette la promesse.
-       * @description Types utilisés : SubmitEvent, Promise<void>, Date, string, Note.
-       */
-      async (event) => {
-      event.preventDefault();
-      const title = titleInput.value.trim();
-      const content = contentInput.value.trim();
-      if (!title || !content) return;
+  try {
+    await saveNotes();
+    renderNotes();
+    noteDialog.close();
+  } catch (error) {
+    alert("Échec d’enregistrement de model/notes.json : " + (error.message || String(error)));
+  }
+});
 
-      if (editingId) {
-        const note = notes.find(
-          /**
-           * Compare l’identifiant de l’élément à celui recherché.
-           * @param {Note} item - Note courante.
-           * @returns {boolean} Résultat du test appliqué à l’élément.
-           * @description Types utilisés : Note, boolean.
-           */
-          (item) => item.id === editingId);
-        if (note) Object.assign(note, updateNote(note, { title, content }));
-      } else {
-        notes.unshift(createNote({ title, content }, crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`));
-      }
-      try {
-        await saveNotes();
-        renderNotes();
-        modal.close();
-      } catch (error) {
-        alert("?chec d?enregistrement de model/notes.json : " + (error.message || String(error)));
-      }
-    });
+// La suppression n’a lieu qu’après la confirmation.
+/** Annule la confirmation de suppression de la note. */
+document.getElementById("cancel-delete").addEventListener("click", function () {
+  deleteDialog.close();
+});
 
-    notesReady = loadNotes()
-      .then(
-        /**
-         * Poursuit le traitement après résolution de l’opération précédente. Reconstruit la liste des notes.
-         * @param {Note[]} saved - Notes lues depuis le stockage.
-         * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-         * @description Types utilisés : Note[], void, Note.
-         */
-        saved => {
-        notes = saved;
-        renderNotes();
-      })
-      .catch(
-        /**
-         * Traite l’erreur de l’opération précédente.
-         * @param {Error} error - Erreur transmise par la promesse rejetée.
-         * @returns {Promise<void>} Résultat asynchrone ; une erreur non interceptée rejette la promesse.
-         * @description Types utilisés : Error, Promise<void>, JsonValue, string, Note.
-         */
-        async error => {
-        console.error("Notes load failed", error);
-        let details = error.message || String(error);
+/** Ferme la confirmation lorsqu’un clic cible son fond. */
+deleteDialog.addEventListener("click", function (event) {
+  if (event.target === deleteDialog) {
+    deleteDialog.close();
+  }
+});
 
-        try {
-          details += "\n" + JSON.stringify(await diagnoseStorage());
-        } catch (diagnosticError) {
-          details += "\nAPI diagnostic unavailable: " + diagnosticError.message;
-        }
+/** Efface l’identifiant de suppression après la fermeture de la confirmation. */
+deleteDialog.addEventListener("close", function () {
+  deletingNoteId = null;
+});
 
-        alert("Impossible de lire les notes :\n" + details);
-      });
+/** Supprime la note confirmée et rétablit la liste si sa sauvegarde échoue. */
+document.getElementById("delete-form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  if (confirmDeleteButton.disabled || !deletingNoteId) {
+    return;
+  }
+
+  const previousNotes = notes;
+  const remainingNotes = [];
+
+  for (let noteIndex = 0; noteIndex < notes.length; noteIndex++) {
+    if (notes[noteIndex].id !== deletingNoteId) {
+      remainingNotes.push(notes[noteIndex]);
+    }
+  }
+
+  notes = remainingNotes;
+  confirmDeleteButton.disabled = true;
+
+  try {
+    await saveNotes();
+    renderNotes();
+    deleteDialog.close();
+  } catch (error) {
+    notes = previousNotes;
+    renderNotes();
+    alert("Impossible de supprimer la note : " + (error.message || String(error)));
+  } finally {
+    confirmDeleteButton.disabled = false;
+  }
+});
+
+/**
+ * Charge les notes et affiche un diagnostic si la lecture échoue.
+ */
+async function initializeNotes() {
+  try {
+    notes = await readNotes();
+    renderNotes();
+  } catch (error) {
+    console.error("Impossible de charger les notes :", error);
+    let errorDetails = error.message || String(error);
+
+    try {
+      errorDetails += "\n" + JSON.stringify(await diagnoseStorage());
+    } catch (diagnosticError) {
+      errorDetails += "\nDiagnostic indisponible : " + diagnosticError.message;
+    }
+
+    alert("Impossible de lire les notes :\n" + errorDetails);
+  }
+}
+
+notesLoadPromise = initializeNotes();
