@@ -81,6 +81,156 @@ let cachedTasks = [];
 function buildIndex() { return getAgendaIndex(cachedTasks); }
 
 /**
+ * Filtre les tâches d’un jour selon les catégories cochées dans le calendrier.
+ * @param {AgendaIndex} index - Tâches indexées par date.
+ * @param {string} key - Date YYYY-MM-DD recherchée.
+ * @returns {AgendaTask[]} Tâches dont la catégorie est visible.
+ * @description Types utilisés : AgendaIndex, string, AgendaTask[], boolean.
+ */
+function visibleTasks(index, key) {
+  const showPro = $('chk-pro').checked, showPerso = $('chk-perso').checked;
+  return (index[key] || []).filter(
+    /**
+     * Sélectionne les éléments qui satisfont la condition indiquée.
+     * @param {AgendaTask} t - Tâche courante.
+     * @returns {boolean} Résultat du test appliqué à l’élément.
+     * @description Types utilisés : AgendaTask, boolean, string.
+     */
+    t => (t.cat === 'pro' ? showPro : showPerso));
+}
+
+/* ---------- Rendu ---------- */
+/**
+ * Reconstruit la vue active du calendrier à partir de state et cachedTasks ; actualise le titre, le zoom et la barre de défilement.
+ * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
+ * @returns {void} Aucune valeur ; modifie le DOM.
+ * @description Types utilisés : void, Date, HTMLElement, string, number.
+ */
+function render() {
+  const index = buildIndex();
+  const cal = $('calendar');
+  const y = state.date.getFullYear(), m = state.date.getMonth();
+  const todayKey = fmt(new Date());
+
+  if (state.view === 'year') {
+    $('title').textContent = y;
+    cal.innerHTML = '<div class="year-view">' + Array.from({ length: 12 },
+      /**
+       * Initialise le service et ses gestionnaires d’événements.
+       * @param {unknown} _ - Valeur fournie par l’appelant.
+       * @param {number} i - Indice de l’élément courant, à partir de zéro.
+       * @returns {string} Valeur calculée par le traitement.
+       * @description Types utilisés : unknown, number, string.
+       */
+      (_, i) => miniMonth(y, i, index, todayKey)).join('') + '</div>';
+  } else if (state.view === 'month') {
+    $('title').textContent = `${monthName(y, m)} ${y}`;
+    cal.innerHTML = monthView(y, m, index, todayKey);
+  } else {
+    const mon = mondayOf(state.date), sun = addDays(mon, 6);
+    $('title').textContent = `${mon.getDate()} ${monthName(mon.getFullYear(), mon.getMonth())} – ${sun.getDate()} ${monthName(sun.getFullYear(), sun.getMonth())} ${sun.getFullYear()}`;
+    cal.innerHTML = weekView(mon, index, todayKey);
+  }
+
+  $('view-label').textContent = VIEW_NAMES[state.view];
+  const i = VIEWS.indexOf(state.view);
+  $('zoom-in').disabled = i === 0;
+  $('zoom-out').disabled = i === VIEWS.length - 1;
+  updateTaskDensity();
+  requestAnimationFrame(updateCalendarScrollbar);
+}
+
+/* Barre dédiée adjacente au calendrier : indépendante de la visibilité des scrollbars système. */
+const calendarScrollbar = $('calendar-scrollbar');
+const calendarScrollbarThumb = $('calendar-scrollbar-thumb');
+/**
+ * Synchronise la taille et la position du curseur avec le défilement du calendrier ; ignore les éléments absents ou sans hauteur.
+ * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
+ * @returns {void} Aucune valeur ; modifie les styles du curseur.
+ * @description Types utilisés : void, HTMLElement, boolean, string, number.
+ */
+function updateCalendarScrollbar() {
+  const cal = $('calendar');
+  if (!cal || !calendarScrollbar || !calendarScrollbarThumb) return;
+  const trackHeight = calendarScrollbar.clientHeight;
+  const contentHeight = cal.scrollHeight;
+  if (!trackHeight) return;
+  calendarScrollbar.hidden = false;
+  const hasOverflow = contentHeight > cal.clientHeight + 1;
+  const thumbHeight = hasOverflow
+    ? Math.min(trackHeight, Math.max(24, trackHeight * cal.clientHeight / contentHeight))
+    : trackHeight;
+  const maxThumbTop = trackHeight - thumbHeight;
+  const scrollRange = hasOverflow ? contentHeight - cal.clientHeight : 1;
+  calendarScrollbarThumb.style.height = `${thumbHeight}px`;
+  calendarScrollbarThumb.style.transform = `translateY(${maxThumbTop * cal.scrollTop / scrollRange}px)`;
+}
+
+$('calendar').addEventListener('scroll', updateCalendarScrollbar, { passive: true });
+new ResizeObserver(updateCalendarScrollbar).observe($('calendar'));
+new ResizeObserver(updateCalendarScrollbar).observe(calendarScrollbar);
+let scrollbarDrag = null;
+calendarScrollbarThumb.addEventListener('pointerdown',
+  /**
+   * Traite l’événement « pointerdown » de calendarScrollbarThumb.
+   * @param {PointerEvent} e - Événement déclenchant le traitement.
+   * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
+   * @description Types utilisés : PointerEvent, void, string.
+   */
+  e => {
+  e.preventDefault();
+  scrollbarDrag = { pointerY: e.clientY, scrollTop: $('calendar').scrollTop };
+  calendarScrollbarThumb.setPointerCapture(e.pointerId);
+});
+calendarScrollbarThumb.addEventListener('pointermove',
+  /**
+   * Traite l’événement « pointermove » de calendarScrollbarThumb.
+   * @param {PointerEvent} e - Événement déclenchant le traitement.
+   * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
+   * @description Types utilisés : PointerEvent, void, string, number.
+   */
+  e => {
+  if (!scrollbarDrag) return;
+  const cal = $('calendar');
+  const travel = calendarScrollbar.clientHeight - calendarScrollbarThumb.offsetHeight;
+  if (travel > 0) cal.scrollTop = scrollbarDrag.scrollTop + (e.clientY - scrollbarDrag.pointerY) * (cal.scrollHeight - cal.clientHeight) / travel;
+});
+/**
+ * Termine le déplacement du curseur en réinitialisant scrollbarDrag.
+ * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
+ * @returns {void} Aucune valeur de retour.
+ * @description Types utilisés : void.
+ */
+const stopScrollbarDrag = () => { scrollbarDrag = null; };
+calendarScrollbarThumb.addEventListener('pointerup', stopScrollbarDrag);
+calendarScrollbarThumb.addEventListener('pointercancel', stopScrollbarDrag);
+calendarScrollbar.addEventListener('pointerdown',
+  /**
+   * Traite l’événement « pointerdown » de calendarScrollbar.
+   * @param {PointerEvent} e - Événement déclenchant le traitement.
+   * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
+   * @description Types utilisés : PointerEvent, void, string, number.
+   */
+  e => {
+  if (e.target === calendarScrollbarThumb) return;
+  const rect = calendarScrollbar.getBoundingClientRect();
+  const thumbCenter = calendarScrollbarThumb.getBoundingClientRect().top + calendarScrollbarThumb.offsetHeight / 2;
+  const direction = e.clientY < thumbCenter ? -1 : 1;
+  $('calendar').scrollBy({ top: direction * $('calendar').clientHeight * 0.85, behavior: 'smooth' });
+});
+
+// Les titres sont réservés à la vue semaine.
+/**
+ * Active l’affichage compact des tâches pour la vue mensuelle.
+ * @description Entrées : aucun paramètre. Les données de contexte sont capturées dans la portée englobante.
+ * @returns {void} Aucune valeur ; modifie la classe du calendrier.
+ * @description Types utilisés : void, HTMLElement, string, Task.
+ */
+function updateTaskDensity() {
+  $('calendar').classList.toggle('compact-tasks', state.view === 'month');
+}
+
+/**
  * Génère le HTML d’une tâche avec priorité, catégorie et indicateur d’échéance ; échappe son titre.
  * @param {AgendaTask} t - Tâche d’affichage du calendrier.
  * @returns {string} Fragment HTML de la tâche.

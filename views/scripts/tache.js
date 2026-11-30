@@ -11,7 +11,6 @@ import {
   diagnoseStorage,
   getProgress,
   getStatus,
-  onTasksChanged,
   readTasks,
   removeTask,
   sortTasks,
@@ -22,6 +21,7 @@ import {
   validateTaskDates,
   writeTasks
 } from "../../controller/tache.js";
+import { onTasksChanged } from "../../controller/app-data.js";
 
 /* ============================================================
    Gestionnaire de tâches : un fichier JSON dédié
