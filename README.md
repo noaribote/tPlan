@@ -146,4 +146,4 @@ Projet réalisé par les contributeurs de l’Institut G4 :
 
 ## Avertissement relatif à l'usage de l'IA
 
-L’auteur a utilisé des outils d’intelligence artificielle générative comme aide au développement, notamment pour certaines tâches complexes ou répétitives. Il a examiné et vérifié les contenus générés avant leur intégration au projet et demeure responsable du code et des choix de conception.
+Les auteurs ont utilisé des outils d’intelligence artificielle générative comme aide au développement, notamment pour certaines tâches complexes ou répétitives. Ils ont examiné et vérifié les contenus générés avant leur intégration au projet et demeurent responsables du code et des choix de conception.
