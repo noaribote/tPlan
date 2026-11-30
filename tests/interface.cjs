@@ -293,6 +293,9 @@ async function runElectronTest() {
   const applicationDirectory = path.join(temporaryDirectory, "application");
   app.setAppPath(applicationDirectory);
   app.setPath("userData", path.join(temporaryDirectory, "profile"));
+  const downloadsDirectory = path.join(temporaryDirectory, "downloads");
+  await fs.mkdir(downloadsDirectory, { recursive: true });
+  app.setPath("downloads", downloadsDirectory);
   const interfaceErrors = [];
 
   /** Installe la surveillance des erreurs sur chaque page créée par Electron. */
@@ -355,6 +358,80 @@ async function runElectronTest() {
   const preferences = applicationWindow.webContents.getLastWebPreferences();
   assert.equal(preferences.contextIsolation, true);
   assert.equal(preferences.nodeIntegration, false);
+
+  // Le bouton utilise les vrais IPC et n’écrit que dans le dossier temporaire.
+  const exportedFiles = ["tasks.json", "notes.json", "preferences.json", "app-data.json"];
+  const originalFiles = [];
+  const modelDirectory = path.join(applicationDirectory, "model");
+
+  for (const fileName of exportedFiles) {
+    const filePath = path.join(modelDirectory, fileName);
+    originalFiles.push({ name: fileName, content: await fs.readFile(filePath), details: await fs.stat(filePath) });
+  }
+
+  await fs.writeFile(path.join(modelDirectory, "secret.json"), '{"confidentiel":true}');
+
+  for (let exportIndex = 0; exportIndex < 2; exportIndex++) {
+    const message = await applicationWindow.webContents.executeJavaScript(`
+      (async function () {
+        const button = document.getElementById("exporterDonnees");
+        button.click();
+        if (!button.disabled) throw new Error("Le bouton doit être désactivé pendant l’export.");
+        for (let attempt = 0; attempt < 200; attempt++) {
+          if (!button.disabled) return document.getElementById("exportStatut").textContent;
+          await new Promise(function (resolve) { setTimeout(resolve, 40); });
+        }
+        throw new Error("Délai d’export dépassé.");
+      })()
+    `);
+    assert.match(message, /export_\d{4}-\d{2}-\d{2}(?:_2)?\.zip enregistré/);
+  }
+
+  const archiveNames = await fs.readdir(downloadsDirectory);
+  const messageClosed = await applicationWindow.webContents.executeJavaScript(`
+    (function () {
+      document.getElementById("fermerExportMessage").click();
+      return document.getElementById("exportMessage").hidden
+        && document.getElementById("exportStatut").textContent === "";
+    })()
+  `);
+  assert.equal(messageClosed, true, "La croix ferme immédiatement le message d’export");
+  assert.equal(archiveNames.length, 2);
+  const exportDate = new Date();
+  const dateLabel = exportDate.getFullYear() + "-" + String(exportDate.getMonth() + 1).padStart(2, "0") + "-" + String(exportDate.getDate()).padStart(2, "0");
+  assert.ok(archiveNames.includes("export_" + dateLabel + ".zip"));
+  assert.ok(archiveNames.includes("export_" + dateLabel + "_2.zip"));
+
+  for (const originalFile of originalFiles) {
+    const filePath = path.join(modelDirectory, originalFile.name);
+    assert.deepEqual(await fs.readFile(filePath), originalFile.content);
+    assert.equal((await fs.stat(filePath)).mtimeMs, originalFile.details.mtimeMs);
+    // Référence indépendante pour vérifier ensuite le ZIP avec un lecteur externe.
+    const referenceDirectory = path.join(temporaryDirectory, "export-originals");
+    await fs.mkdir(referenceDirectory, { recursive: true });
+    await fs.writeFile(path.join(referenceDirectory, originalFile.name), originalFile.content);
+  }
+
+  const deniedExport = await applicationWindow.webContents.executeJavaScript('document.querySelector(\'[data-id="taches"] iframe\').contentWindow.tplanData.exportData()');
+  assert.deepEqual(deniedExport, { success: false });
+
+  // Simulation d’un fichier inaccessible : aucun export partiel ne doit apparaître.
+  await fs.rename(path.join(modelDirectory, "notes.json"), path.join(modelDirectory, "notes.backup"));
+  const errorMessage = await applicationWindow.webContents.executeJavaScript(`
+    (async function () {
+      const button = document.getElementById("exporterDonnees");
+      button.click();
+      for (let attempt = 0; attempt < 200; attempt++) {
+        if (!button.disabled) return document.getElementById("exportStatut").textContent;
+        await new Promise(function (resolve) { setTimeout(resolve, 40); });
+      }
+      throw new Error("Délai d’erreur dépassé.");
+    })()
+  `);
+  assert.match(errorMessage, /Impossible d’exporter les données/);
+  assert.equal((await fs.readdir(downloadsDirectory)).length, 2);
+  await fs.rename(path.join(modelDirectory, "notes.backup"), path.join(modelDirectory, "notes.json"));
+  checkpoints.push("Export ZIP par le bouton, date locale, doublon préservé, originaux identiques, erreur affichée et accès iframe refusé");
 
   // Recharge la page avec les données sauvegardées, comme lors d’une nouvelle ouverture.
   await applicationWindow.loadFile(path.join(applicationDirectory, "views/home.html"));
@@ -437,6 +514,18 @@ async function runElectronTest() {
         }
       }
       await fs.writeFile(path.join(temporaryDirectory, width + "-" + theme + ".png"), image.toPNG());
+      const exportAppearance = await applicationWindow.webContents.executeJavaScript(`
+        (function () {
+          const exportButton = document.getElementById("exporterDonnees");
+          const editButton = document.getElementById("toggleEditMode");
+          return exportButton.nextElementSibling === editButton
+            && exportButton.querySelector("i.fa-solid.fa-upload") !== null
+            && getComputedStyle(exportButton).backgroundColor === getComputedStyle(editButton).backgroundColor
+            && getComputedStyle(exportButton).width === getComputedStyle(editButton).width
+            && getComputedStyle(exportButton).height === getComputedStyle(editButton).height;
+        })()
+      `);
+      assert.equal(exportAppearance, true, "Export à gauche de l’édition, même couleur et dimensions : " + theme);
       const geometry = await applicationWindow.webContents.executeJavaScript(`
         (function () {
           const results = [];

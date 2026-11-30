@@ -312,6 +312,15 @@
         <iframe id="playerSpotify" title="Lecteur Spotify" allow="encrypted-media" loading="lazy"></iframe>
       </div>
       <button
+        id="exporterDonnees"
+        type="button"
+        aria-label="Exporter les données"
+        title="Exporter les données"
+        style="background: #1f7a63;"
+      >
+        <i class="fa-solid fa-upload" aria-hidden="true"></i>
+      </button>
+      <button
         id="toggleEditMode"
         type="button"
         aria-label="Activer le mode éditeur"
@@ -329,6 +338,12 @@
       >
         <i class="cib-spotify"></i>
       </button>
+      <div id="exportMessage" hidden>
+        <p id="exportStatut" role="status" aria-live="polite"></p>
+        <button id="fermerExportMessage" type="button" aria-label="Fermer le message">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
     </footer>
   </body>
 </html>

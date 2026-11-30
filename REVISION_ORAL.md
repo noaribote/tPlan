@@ -71,7 +71,7 @@ Voici comment expliquer les fichiers pendant l’oral.
 | Fichier | Explication simple |
 | --- | --- |
 | `main.js` | Prépare le stockage, crée la fenêtre et reçoit les demandes IPC. |
-| `controller/app-data.js` | Regroupe les quatre accès au pont : lire, écrire, diagnostiquer et écouter les tâches. |
+| `controller/app-data.js` | Regroupe les accès au pont : lire, écrire, exporter, diagnostiquer et écouter les tâches. |
 | `controller/tache.js` | Lit et sauvegarde les tâches ; réexporte leurs règles métier. |
 | `controller/bloc-note.js` | Lit et sauvegarde les notes ; réexporte les fonctions de création, modification et tri. |
 | `controller/preferences.js` | Lit les préférences ou transmet les champs modifiés. |
@@ -82,7 +82,8 @@ Voici comment expliquer les fichiers pendant l’oral.
 | `controller/services/preferences.js` | Remplace les préférences inconnues par des valeurs par défaut et vérifie les places des panneaux. |
 | `controller/services/spotify.js` | Analyse l’URL et construit son chemin `/embed/` si le domaine est accepté. |
 | `controller/services/preload.js` | Expose une API limitée aux pages grâce à `contextBridge`. |
-| `controller/services/storage.js` | Crée, lit, écrit et diagnostique les fichiers ; ordonne les sauvegardes et diffuse les tâches. |
+| `controller/services/storage.js` | Crée, lit, écrit et diagnostique les fichiers ; ordonne les sauvegardes, diffuse les tâches et lit les originaux pour l’export. |
+| `controller/services/export-zip.js` | Assemble un ZIP sans compression et l’enregistre sans remplacer les exports existants. |
 | `controller/services/migrate-storage.js` | Récupère les anciennes données de `localStorage` sans remplacer les listes JSON déjà remplies. |
 
 ### Pages et scripts d’affichage
@@ -548,3 +549,90 @@ Si le terminal impose `ELECTRON_RUN_AS_NODE=1`, utiliser
 Pour chaque fonction présentée, savoir dire : ses entrées, son résultat, les données
 qu’elle modifie et ce qui se passe en cas d’erreur. Préparer les exemples avec des
 informations fictives et garder les vrais fichiers utilisateur hors des manipulations.
+
+## 15. Exporter les données en ZIP
+
+### Présentation simple
+
+> « En bas à droite, à gauche du bouton d’édition, le bouton Exporter les données crée une archive ZIP
+> dans le dossier Téléchargements. Elle contient les tâches, les notes, les préférences
+> et les données de l’application. Les fichiers d’origine restent inchangés.
+> Je n’ai ajouté aucune dépendance : j’utilise les outils déjà fournis par Node et Electron. »
+
+### Le trajet du clic
+
+1. Dans `views/home.html`, le bouton `exporterDonnees` se trouve dans le footer,
+   juste à gauche de `toggleEditMode`, avec l’icône `fa-solid fa-upload`.
+   Il reprend les dimensions et effets des boutons du footer ainsi que les couleurs
+   du bouton d’édition selon le thème. Le message `exportStatut` apparaît au-dessus
+   des boutons et est annoncé aux lecteurs d’écran. Le résultat disparaît après
+   10 secondes grâce à `setTimeout`. Un nouveau clic annule le précédent délai
+   avec `clearTimeout` pour ne pas effacer le nouveau message trop tôt.
+   La croix `fa-xmark` permet de fermer le message immédiatement : elle appelle
+   `hideExportMessage()`, qui masque le bloc, vide le texte et annule le délai.
+2. Dans `dashboard.js`, l’événement `click` désactive le bouton puis appelle
+   `exportData()`, défini dans `controller/app-data.js`. Le bouton est réactivé
+   dans `finally`, en cas de succès comme d’échec.
+3. Le preload transmet uniquement la demande `data:export`. L’interface ne choisit
+   aucun chemin et n’accède jamais directement aux fichiers.
+4. Dans `main.js`, le gestionnaire vérifie que la demande vient de la page principale
+   locale. Les chemins réels permettent de reconnaître aussi les alias de dossiers
+   de macOS. La date locale fournit le nom `export_AAAA-MM-JJ.zip`.
+5. `storage.readExportFiles()` attend les sauvegardes déjà engagées avec
+   `Promise.all`, puis lit la liste autorisée dans une boucle. Les fichiers exportés
+   sont `tasks.json`, `notes.json`, `preferences.json` et `app-data.json`.
+   Il n’y a aucun parcours récursif du dossier. Un fichier manquant ou un lien
+   symbolique fait échouer l’export.
+6. `createZipArchive()` assemble l’archive ; `saveZipArchive()` l’écrit dans le
+   dossier système obtenu par `app.getPath("downloads")`. Le message de succès
+   apparaît après l’écriture effective. En cas d’erreur, un message explique les
+   accès et l’espace disque à vérifier, sans exposer les chemins techniques.
+
+### Pourquoi lire des octets plutôt que convertir le JSON ?
+
+Un `Buffer` représente une suite d’octets. Lire sans préciser `utf8` renvoie
+ce buffer. On ne fait ni `JSON.parse` ni `JSON.stringify` pendant l’export :
+les accents, espaces et retours à la ligne restent exactement identiques.
+Le service d’export ne crée pas les JSON absents et ne les modifie pas.
+
+### Comment est construit le ZIP ?
+
+ZIP est un format de rangement de fichiers qui autorise l’absence de compression.
+Pour chaque fichier, une boucle ajoute un en-tête, son nom puis ses octets.
+Un en-tête est un petit bloc qui décrit notamment la taille et le contrôle
+d’intégrité du fichier. `crc32()`, fourni par `node:zlib`, calcule ce contrôle.
+`writeUInt16LE()` et `writeUInt32LE()` écrivent des nombres sur deux ou quatre
+octets, dans l’ordre imposé par ZIP.
+
+À la fin, on ajoute le répertoire de l’archive : la liste des fichiers et leurs
+positions. Le dernier bloc indique où trouver cette liste. `Buffer.concat()`
+réunit les blocs en une seule archive. Les nombres hexadécimaux sont les signatures
+standard du format ZIP. La date interne minimale est le 1er janvier 1980 ;
+la date réelle d’export figure dans le nom de l’archive.
+
+L’archive est préparée en mémoire. Ce ZIP classique est destiné aux petits fichiers
+JSON de l’application ; les positions et tailles utilisent 32 bits.
+
+### Pourquoi une boucle dans la sauvegarde ?
+
+`saveZipArchive()` essaie d’ouvrir `export_AAAA-MM-JJ.zip` avec l’option `wx`.
+Cette option crée un nouveau fichier et refuse de remplacer un fichier existant.
+Si le nom est déjà pris, une boucle essaie `_2`, puis `_3`, etc.
+En cas d’échec d’écriture, seul le ZIP incomplet de cet export est retiré.
+Les permissions de création `0o600` limitent la lecture et l’écriture au propriétaire
+sur les systèmes qui appliquent les permissions Unix.
+
+### Démonstration devant les enseignants
+
+Cliquer sur l’icône d’export à gauche du bouton d’édition, puis ouvrir
+le dossier Téléchargements. Ouvrir le ZIP et montrer ses quatre fichiers.
+Cliquer une deuxième fois : une nouvelle archive avec un suffixe apparaît,
+sans écraser la première. Montrer ensuite le trajet du clic et expliquer
+que les JSON sont seulement lus pendant l’export.
+
+Les tests utilisent des données fictives dans un dossier temporaire : fichiers
+autorisés, sauvegarde en cours, accents et retours à la ligne, conservation des
+originaux, doublons, fichier absent, lien symbolique et refus d’export depuis
+un panneau iframe. Les erreurs de disque sont aussi couvertes par un dossier
+de destination absent. L’ouverture et l’extraction sont vérifiées séparément
+avec un lecteur ZIP indépendant.

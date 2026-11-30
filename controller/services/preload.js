@@ -1,7 +1,12 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
-// L’interface dispose de ces quatre opérations, sans accès direct à Node ou aux fichiers.
+// L’interface dispose d’opérations limitées, sans accès direct à Node ou aux fichiers.
 contextBridge.exposeInMainWorld("tplanData", {
+  /** Demande une archive des seuls fichiers de données autorisés. */
+  exportData: function () {
+    return ipcRenderer.invoke("data:export");
+  },
+
   /** Demande au processus principal de lire les données associées à la clé. */
   read: function (dataKey) {
     return ipcRenderer.invoke("data:read", dataKey);

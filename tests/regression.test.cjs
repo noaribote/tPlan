@@ -275,11 +275,12 @@ test("preload : expose uniquement le pont attendu et ne transmet pas l’événe
   const source = await fs.readFile(path.join(projectDirectory, "controller/services/preload.js"), "utf8");
   /** Fournit le faux module Electron au preload exécuté dans le test. */
   vm.runInNewContext(source, { require: function () { return electron; } });
-  assert.deepEqual(Object.keys(bridge), ["read", "write", "diagnose", "onTasksChanged"]);
+  assert.deepEqual(Object.keys(bridge), ["exportData", "read", "write", "diagnose", "onTasksChanged"]);
   bridge.read("tasks");
   bridge.write("notes", []);
   bridge.diagnose();
-  assert.deepEqual(calls, [["data:read", "tasks"], ["data:write", "notes", []], ["data:diagnose"]]);
+  bridge.exportData();
+  assert.deepEqual(calls, [["data:read", "tasks"], ["data:write", "notes", []], ["data:diagnose"], ["data:export"]]);
   const tasks = [createTask("notifiée")];
   /** Vérifie que le gestionnaire reçoit les tâches sans l’événement IPC. */
   bridge.onTasksChanged(function (receivedTasks) { assert.equal(receivedTasks, tasks); });

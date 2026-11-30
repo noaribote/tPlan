@@ -28,9 +28,48 @@ footer button i.cib-spotify {
   font-size: 30px;
 }
 
-footer button i.fa-pen-to-square {
+footer button i.fa-pen-to-square,
+footer button i.fa-upload {
   color: white;
   font-size: 20px;
+}
+
+#exportMessage {
+  position: absolute;
+  right: 5px;
+  bottom: 55px;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 40px));
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--preferences-surface);
+  color: var(--preferences-text);
+  box-shadow: var(--boxshadow);
+  font: .88rem system-ui, sans-serif;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+#exportMessage[hidden] {
+  display: none;
+}
+
+#exportStatut {
+  flex: 1;
+  margin: 0;
+}
+
+#fermerExportMessage {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-size: 18px;
 }
 
 footer .spotify {
