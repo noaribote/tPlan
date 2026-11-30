@@ -1,8 +1,9 @@
 /**
  * Types métier partagés pour la documentation ; aucune importation à l’exécution.
- * @typedef {import('../types').Note} Note
- * @typedef {import('../types').Preferences} Preferences
+ * @typedef {import('../../controller/types').Note} Note
+ * @typedef {import('../../controller/types').Preferences} Preferences
  */
+import { readPreferences, writePreferences } from "../../controller/preferences.js";
 (
   /**
    * Initialise le service et ses gestionnaires d’événements. Ferme le dialogue concerné lorsque les conditions sont remplies.
@@ -31,7 +32,7 @@
      */
     async function enregistrer(changements) {
         try {
-            await window.tplanData.write("preferences", changements);
+            await writePreferences(changements);
             statut.textContent = "Vos choix sont enregistrés automatiquement.";
         } catch {
             statut.textContent = "Impossible d’enregistrer les préférences.";
@@ -135,7 +136,7 @@
            */
           () => appliquerIframe(iframe));
     });
-    window.tplanData.read("preferences").then(
+    readPreferences().then(
       /**
        * Poursuit le traitement après résolution de l’opération précédente.
        * @param {Preferences} saved - Préférences enregistrées.

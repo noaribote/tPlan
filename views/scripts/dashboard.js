@@ -1,9 +1,11 @@
 /**
  * Types métier partagés pour la documentation ; aucune importation à l’exécution.
- * @typedef {import('../types').Preferences} Preferences
- * @typedef {import('../types').AppData} AppData
+ * @typedef {import('../../controller/types').Preferences} Preferences
+ * @typedef {import('../../controller/types').AppData} AppData
  */
 import { chargerSpotify } from "./spotify.js";
+import { readData } from "../../controller/app-data.js";
+import { readPreferences, writePreferences } from "../../controller/preferences.js";
 
 const lien = document.getElementById("lienSpotify");
 const spotify = document.querySelector(".spotify");
@@ -48,8 +50,7 @@ lien.addEventListener("keydown",
   (event) => {
     if (event.key === "Enter") { event.preventDefault(); chargerDepuisChamp(); }
 });
-const dataAPI = window.tplanData;
-dataAPI.read("app").then(
+readData("app").then(
   /**
    * Poursuit le traitement après résolution de l’opération précédente.
    * @param {AppData} data - Données de configuration de l’application.
@@ -301,10 +302,10 @@ function sauvegarderPositions() {
            */
           (name) => tile.classList.contains(name));
     });
-    dataAPI.write("preferences", { positions }).catch(console.error);
+    writePreferences({ positions }).catch(console.error);
 }
 
-dataAPI.read("preferences").then(
+readPreferences().then(
   /**
    * Poursuit le traitement après résolution de l’opération précédente.
    * @param {Partial<Preferences>} [options] - Préférences dont les positions sont extraites.
