@@ -1,5 +1,5 @@
 import { chargerSpotify } from "./spotify.js";
-import { readData } from "../../controller/app-data.js";
+import { readData, exportData } from "../../controller/app-data.js";
 import { readPreferences, writePreferences } from "../../controller/preferences.js";
 
 const PANEL_POSITIONS = ["left", "top-right", "bottom-right"];
@@ -13,6 +13,45 @@ const nextPanelButton = mainElement.querySelector(".fullscreen-next");
 const editModeButton = document.getElementById("toggleEditMode");
 let editModeEnabled = false;
 let draggedPanel = null;
+
+const exportButton = document.getElementById("exporterDonnees");
+const exportStatus = document.getElementById("exportStatut");
+const exportMessage = document.getElementById("exportMessage");
+const closeExportMessageButton = document.getElementById("fermerExportMessage");
+let exportMessageTimeout;
+
+/** Masque le message et annule son délai de fermeture automatique. */
+function hideExportMessage() {
+  clearTimeout(exportMessageTimeout);
+  exportMessage.hidden = true;
+  exportStatus.textContent = "";
+}
+
+closeExportMessageButton.addEventListener("click", hideExportMessage);
+
+/** Demande l’export dans Téléchargements et affiche le résultat. */
+exportButton.addEventListener("click", async function () {
+  clearTimeout(exportMessageTimeout);
+  exportButton.disabled = true;
+  exportMessage.hidden = false;
+  exportStatus.textContent = "Préparation de l’export…";
+
+  try {
+    const archive = await exportData();
+
+    if (!archive.success) {
+      throw new Error("Export impossible.");
+    }
+
+    exportStatus.textContent = archive.fileName + " enregistré dans votre dossier Téléchargements.";
+  } catch {
+    exportStatus.textContent = "Impossible d’exporter les données. Vérifiez l’accès aux fichiers et au dossier Téléchargements, ainsi que l’espace disque disponible, puis réessayez.";
+  } finally {
+    exportButton.disabled = false;
+    // Efface le résultat après 10 secondes, en cas de succès comme d’erreur.
+    exportMessageTimeout = setTimeout(hideExportMessage, 10000);
+  }
+});
 
 /** Affiche ou masque le lecteur Spotify et place le curseur dans son champ à l’ouverture. */
 spotifyToggleButton.addEventListener("click", function () {

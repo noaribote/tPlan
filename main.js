@@ -7,6 +7,9 @@ const {
   nativeTheme
 } = require("electron");
 const path = require("path");
+const { realpathSync } = require("node:fs");
+const { fileURLToPath } = require("node:url");
+const { createZipArchive, saveZipArchive } = require("./controller/services/export-zip");
 const { normalizePreferences } = require("./controller/services/preferences");
 const { createStorageService } = require("./controller/services/storage");
 
@@ -78,6 +81,38 @@ ipcMain.handle("data:diagnose", function () {
 /** Transmet la demande de sauvegarde au service de stockage. */
 ipcMain.handle("data:write", function (event, dataKey, value) {
   return storage.write(dataKey, value);
+});
+
+/** Prépare l’archive pour la page principale, sans exposer les chemins des fichiers. */
+ipcMain.handle("data:export", async function (event) {
+  if (!mainWindow || event.senderFrame !== mainWindow.webContents.mainFrame) {
+    return { success: false };
+  }
+
+  try {
+    // Comparer les chemins réels tient compte des alias de dossiers de macOS.
+    const pagePath = realpathSync(fileURLToPath(event.senderFrame.url));
+    const homePath = realpathSync(path.join(__dirname, "views/home.html"));
+
+    if (pagePath !== homePath) {
+      return { success: false };
+    }
+
+    const exportDate = new Date();
+    const year = exportDate.getFullYear();
+    const month = String(exportDate.getMonth() + 1).padStart(2, "0");
+    const day = String(exportDate.getDate()).padStart(2, "0");
+    const files = await storage.readExportFiles();
+    const fileName = "export_" + year + "-" + month + "-" + day + ".zip";
+    const savedFileName = await saveZipArchive(app.getPath("downloads"), fileName, createZipArchive(files));
+
+    return {
+      success: true,
+      fileName: savedFileName
+    };
+  } catch {
+    return { success: false };
+  }
 });
 
 /**

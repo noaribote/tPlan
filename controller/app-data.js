@@ -26,6 +26,11 @@ export function diagnoseData() {
   return window.tplanData.diagnose();
 }
 
+/** Demande l’archive ZIP au processus principal. */
+export function exportData() {
+  return window.tplanData.exportData();
+}
+
 /**
  * Abonne une fonction aux notifications envoyées après une sauvegarde des tâches.
  * @param {Function} handleTasksChanged - Fonction appelée avec la liste des tâches sauvegardées.

@@ -171,7 +171,30 @@ function createStorageService(options) {
     return currentWrite;
   }
 
+  /** Lit uniquement les fichiers prévus, sans les recréer ni transformer leur contenu. */
+  async function readExportFiles() {
+    await Promise.all(pendingWrites.values());
+    const files = [];
+    const dataKeys = Object.keys(dataFiles);
+
+    for (let keyIndex = 0; keyIndex < dataKeys.length; keyIndex++) {
+      const fileName = dataFiles[dataKeys[keyIndex]];
+      const filePath = path.join(modelDirectory, fileName);
+      const fileDetails = await fs.lstat(filePath);
+
+      // Un lien pourrait désigner un fichier sensible situé hors du dossier de données.
+      if (!fileDetails.isFile()) {
+        throw new Error("Un fichier de données est absent ou inaccessible.");
+      }
+
+      files.push({ name: fileName, content: await fs.readFile(filePath) });
+    }
+
+    return files;
+  }
+
   return {
+    readExportFiles: readExportFiles,
     ensureDataFiles: ensureDataFiles,
     read: read,
     diagnose: diagnose,

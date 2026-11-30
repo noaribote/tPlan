@@ -8,6 +8,7 @@ Application scolaire Electron : tâches, agenda, notes et personnalisation.
 - `controller/` : coordination des données ; `services/` : règles métier, stockage et preload.
 - `views/` : pages HTML et scripts ES de l’interface.
 - `assets/css/` : styles ; `model/` : données JSON de développement.
+- `controller/services/export-zip.js` : ZIP natif des quatre JSON autorisés ; export automatique dans Téléchargements, sans écrasement.
 - `controller/types.js` : documentation des structures, sans traitement métier.
 
 ## Environnement constaté
