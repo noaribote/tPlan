@@ -81,49 +81,113 @@ Les tâches peuvent être créées et organisées depuis le panneau Tâches. Leu
 
 ```text
 .
-├── main.js                         # Processus principal Electron et handlers IPC de stockage
-├── package.json                    # Dépendances, commandes et configuration de compilation
+├── main.js                              # Point d’entrée du processus principal Electron
+├── package.json                         # Métadonnées, scripts npm et configuration electron-builder
+├── package-lock.json                    # Versions résolues des dépendances npm
 ├── controller/
-│   ├── app-data.js                 # Accès du renderer aux données et notifications IPC
-│   ├── bloc-note.js                # Coordination notes et accès aux données
-│   ├── preferences.js              # Accès aux préférences d’affichage
-│   ├── spotify.js                  # Coordination de l’enregistrement du lecteur
-│   ├── tache.js                    # Coordination tâches et accès aux données
-│   ├── types.js                    # Structures métier documentées en JSDoc
+│   ├── app-data.js                      # Fonctions du renderer pour lire, écrire et exporter les données
+│   ├── bloc-note.js                     # Coordination entre les notes, les services et le stockage
+│   ├── preferences.js                   # Lecture et enregistrement des préférences d’affichage
+│   ├── spotify.js                       # Enregistrement du lien Spotify et export du convertisseur d’URL
+│   ├── tache.js                         # Coordination des tâches, du calendrier et du stockage
+│   ├── types.js                         # Définitions JSDoc des structures de données
 │   └── services/
-│       ├── migrate-storage.js      # Migration des données locales
-│       ├── notes.js                # Création, mise à jour et tri des notes
-│       ├── preload.js              # API sécurisée entre l’interface et Electron
-│       ├── preferences.js          # Validation et normalisation des préférences
-│       ├── spotify.js              # Validation et conversion du lien Spotify
-│       ├── storage.js              # Lecture, diagnostic et écriture des fichiers JSON
-│       └── tache.js                # Règles métier et indexation de l’agenda
+│       ├── export-zip.js                # Création ZIP native et enregistrement sans écrasement
+│       ├── migrate-storage.js           # Migration de l’ancien localStorage vers les fichiers JSON
+│       ├── notes.js                     # Création, mise à jour et tri des notes
+│       ├── preferences.js               # Valeurs par défaut et normalisation des préférences
+│       ├── preload.js                   # Pont Electron limité exposé sous window.tplanData
+│       ├── spotify.js                   # Validation et conversion d’un lien Spotify en URL intégrable
+│       ├── storage.js                   # Initialisation, lecture, diagnostic, file d’écriture et export
+│       └── tache.js                     # Règles des tâches, statuts, dates et index de l’agenda
 ├── views/
-│   ├── home.html                   # Page du tableau de bord
-│   ├── scripts/                    # Rendu, DOM et interactions des pages
-│   │   ├── agenda.js
-│   │   ├── bloc-note.js
-│   │   ├── dashboard.js
-│   │   ├── personnalisation.js
-│   │   ├── spotify.js
-│   │   └── tache.js
+│   ├── home.html                        # Fenêtre principale et conteneurs des panneaux
+│   ├── scripts/
+│   │   ├── agenda.js                    # Affichage et navigation de l’agenda
+│   │   ├── bloc-note.js                 # Interface et actions du panneau de notes
+│   │   ├── dashboard.js                 # Initialisation et coordination du tableau de bord
+│   │   ├── personnalisation.js          # Thème, couleur, disposition et positions des panneaux
+│   │   ├── spotify.js                   # Affichage et commandes du lecteur Spotify
+│   │   └── tache.js                     # Interface, formulaires et actions des tâches
 │   └── source/
-│       ├── agenda.html
-│       ├── bloc-note.html
-│       └── tache.html
+│       ├── agenda.html                  # Structure HTML du panneau agenda
+│       ├── bloc-note.html               # Structure HTML du panneau pense-bête
+│       └── tache.html                   # Structure HTML du panneau tâches
 ├── assets/
-│   ├── css/                        # Styles généraux et styles des panneaux
-│   └── image/                      # Logos et icônes de l’application
-├── model/                          # Données JSON par défaut
-├── public/                         # Médias publics, dont la capture du README
-├── icon.ico                        # Icône Windows
-├── icon.icns                       # Icône macOS
-├── icon.png                        # Icône Linux
-├── LICENSE
-└── README.md
+│   ├── css/
+│   │   ├── footer.css                  # Styles de la zone de pied de page
+│   │   ├── iframe.css                  # Styles des panneaux intégrés
+│   │   ├── main.css                    # Styles de la fenêtre et de la structure générale
+│   │   ├── nav.css                     # Styles de navigation
+│   │   ├── style.css                   # Feuille de styles principale / assemblage visuel
+│   │   └── source/
+│   │       ├── agenda.css              # Styles de l’agenda
+│   │       ├── bloc-note.css           # Styles du pense-bête
+│   │       ├── keyframes.css           # Animations CSS
+│   │       ├── media.css               # Adaptations aux tailles d’écran
+│   │       └── tache.css               # Styles des tâches
+│   └── image/
+│       ├── logo.ico                    # Variante ICO du logo
+│       ├── logo.png                    # Variante PNG du logo
+│       ├── logo_sans_background.png    # Logo PNG sans fond
+│       ├── logo_sans_background-bordure.png
+│       ├── logo_sans_background-bordure-bold.ico
+│       ├── logo_sans_background-bordure-bold.png
+│       ├── tplan_logo.ico
+│       ├── tplan_logo.png
+│       └── tplan_logo_background_removed.png
+├── model/
+│   ├── app-data.json                   # Données générales, dont le lien Spotify
+│   ├── notes.json                      # Notes enregistrées en développement
+│   ├── preferences.json                # Préférences enregistrées en développement
+│   └── tasks.json                      # Tâches enregistrées en développement
+├── public/
+│   └── app.webp                        # Capture de l’application utilisée dans le README
+├── tests/
+│   ├── check-syntax.cjs                # Vérification syntaxique des scripts de l’interface
+│   ├── export.test.cjs                 # Tests de création et sauvegarde des archives ZIP
+│   ├── interface.cjs                   # Parcours de l’interface Electron sur copie temporaire
+│   └── regression.test.cjs             # Tests des règles métier, du stockage et de la migration
+├── icon.icns                           # Icône macOS utilisée par la compilation
+├── icon.ico                            # Icône Windows et installateur NSIS
+├── icon.png                            # Icône Linux
+├── .gitignore                          # Fichiers exclus du suivi Git
+├── AGENTS.md                           # Consignes de travail propres au dépôt
+├── LICENSE                             # Texte de licence du dépôt
+├── README.md                           # Présentation, installation et documentation du projet
+└── REVISION_ORAL.md                    # Guide de révision de l’architecture et des fonctionnalités
 ```
 
-Les pages HTML chargent leur script depuis `views/scripts/` comme modules ES. Ces scripts importent les fonctions de coordination depuis `controller/`; les règles métier sans dépendance à l’interface restent dans `controller/services/`. `package.json` reste en CommonJS pour que le processus principal conserve ses `require`. `main.js` garde la création de fenêtre et les handlers IPC; `controller/services/` gère les fichiers JSON et normalise les préférences.
+### Rôle des principales zones
+
+- **`main.js` — processus principal :** choisit l’emplacement des données (dossier `model/` en développement, dossier utilisateur de l’application après installation), crée la fenêtre, configure Electron et reçoit les demandes IPC. Il vérifie aussi que l’export est demandé depuis la page principale avant de créer l’archive.
+- **`controller/` — coordination côté interface :** fournit aux scripts des pages des fonctions adaptées au domaine. Ces modules relient les actions d’interface au pont Electron et aux règles métier ; ils n’accèdent pas directement au système de fichiers.
+- **`controller/services/` — services partagés :** contient les règles de transformation des notes et tâches, la normalisation des préférences, la persistance JSON, la migration et l’export ZIP. Le preload n’expose que des opérations précises, sans donner accès à Node.js au renderer.
+- **`views/` — interface :** `home.html` assemble les panneaux. Les fragments de `source/` portent leur structure ; les modules ES de `scripts/` gèrent les interactions et le rendu.
+- **`assets/` — présentation et identité visuelle :** les feuilles CSS sont réparties entre la structure générale et les panneaux ; les images contiennent les variantes du logo utilisées par l’interface et la compilation.
+- **`model/` — données locales de développement :** contient les quatre fichiers JSON suivis dans le dépôt. En version installée, les écritures se font dans le répertoire de données utilisateur, pour ne pas dépendre du dossier d’installation.
+- **`tests/` — contrôles automatisés :** tests Node pour les services et l’export, contrôle syntaxique des scripts, et parcours de l’interface sur une copie temporaire afin de préserver les données du dépôt.
+
+### Parcours d’une opération
+
+```text
+Action dans une page (views/scripts/)
+        │
+        ▼
+Module de coordination (controller/*.js)
+        │
+        ├── règles et transformations (controller/services/*.js)
+        │
+        ▼
+API limitée du preload (window.tplanData)
+        │  IPC : data:read, data:write, data:diagnose, data:export
+        ▼
+Processus principal (main.js) ──► service de stockage ──► fichiers JSON
+```
+
+Le processus principal est le seul à lire et écrire les fichiers. Les écritures sont mises en file par fichier ; les préférences sont normalisées avant sauvegarde et une mise à jour des tâches peut notifier les panneaux ouverts. L’export ZIP est limité à `notes.json`, `tasks.json`, `preferences.json` et `app-data.json`, et crée un nouveau nom dans Téléchargements si un export du jour existe déjà.
+
+Les scripts d’interface sont des modules ES. Le processus principal, le preload et les services Node utilisent CommonJS (`package.json` définit `"type": "commonjs"`).
 
 ## Vérifications et révision
 
