@@ -24,6 +24,7 @@
 - [Compilation](#compilation)
 - [Licence](#licence)
 - [Auteurs](#auteurs)
+- [Mention](#avertissement-relatif-a-lusage-de-lia)
 
 ## Pourquoi ce projet ?
 
@@ -142,3 +143,7 @@ Projet réalisé par les contributeurs de l’Institut G4 :
 - **SMATTI Abdelaziz**
 - **MEZA FLOR Luis Fernando**
 - **SUBLET Loïc**
+
+## Avertissement relatif à l'usage de l'IA
+
+L’auteur a utilisé des outils d’intelligence artificielle générative comme aide au développement, notamment pour certaines tâches complexes ou répétitives. Il a examiné et vérifié les contenus générés avant leur intégration au projet et demeure responsable du code et des choix de conception.
