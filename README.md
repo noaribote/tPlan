@@ -80,40 +80,49 @@ Les tâches peuvent être créées et organisées depuis le panneau Tâches. Leu
 
 ```text
 .
-├── main.js                         # Processus principal Electron, fenêtre et stockage JSON
+├── main.js                         # Processus principal Electron et handlers IPC de stockage
 ├── package.json                    # Dépendances, commandes et configuration de compilation
 ├── controller/
-│   ├── module.js                   # Sélectionne les services selon la page affichée
+│   ├── app-data.js                 # Accès du renderer aux données et notifications IPC
+│   ├── bloc-note.js                # Coordination notes et accès aux données
+│   ├── preferences.js              # Accès aux préférences d’affichage
+│   ├── spotify.js                  # Coordination de l’enregistrement du lecteur
+│   ├── tache.js                    # Coordination tâches et accès aux données
 │   ├── types.js                    # Structures métier documentées en JSDoc
 │   └── services/
-│       ├── agenda.js               # Calendrier et affichage des tâches par date
-│       ├── bloc-note.js            # Création et gestion des notes
-│       ├── dashboard.js            # Tableau de bord, panneaux et intégration Spotify
 │       ├── migrate-storage.js      # Migration des données locales
-│       ├── personnalisation.js     # Thèmes, couleurs et dispositions
+│       ├── notes.js                # Création, mise à jour et tri des notes
 │       ├── preload.js              # API sécurisée entre l’interface et Electron
-│       ├── spotify.js              # Lecteur Spotify intégré
-│       └── tache.js                # Création, édition, filtres et archivage des tâches
+│       ├── preferences.js          # Validation et normalisation des préférences
+│       ├── spotify.js              # Validation et conversion du lien Spotify
+│       ├── storage.js              # Lecture, diagnostic et écriture des fichiers JSON
+│       └── tache.js                # Règles métier et indexation de l’agenda
 ├── views/
 │   ├── home.html                   # Page du tableau de bord
+│   ├── scripts/                    # Rendu, DOM et interactions des pages
+│   │   ├── agenda.js
+│   │   ├── bloc-note.js
+│   │   ├── dashboard.js
+│   │   ├── personnalisation.js
+│   │   ├── spotify.js
+│   │   └── tache.js
 │   └── source/
-│       ├── agenda.html             # Vue de l’agenda
-│       ├── bloc-note.html          # Vue du pense-bête
-│       └── tache.html              # Vue des tâches
+│       ├── agenda.html
+│       ├── bloc-note.html
+│       └── tache.html
 ├── assets/
 │   ├── css/                        # Styles généraux et styles des panneaux
 │   └── image/                      # Logos et icônes de l’application
-├── model/
-│   ├── app-data.json               # Données générales de l’application
-│   ├── notes.json                  # Notes
-│   ├── preferences.json            # Préférences d’affichage
-│   └── tasks.json                  # Tâches
-├── icon.ico                        # Icône Windows utilisée à la compilation
-├── icon.icns                       # Icône macOS utilisée à la compilation
-├── icon.png                        # Icône Linux utilisée à la compilation
-├── LICENSE                         # Licence du projet
+├── model/                          # Données JSON par défaut
+├── public/                         # Médias publics, dont la capture du README
+├── icon.ico                        # Icône Windows
+├── icon.icns                       # Icône macOS
+├── icon.png                        # Icône Linux
+├── LICENSE
 └── README.md
 ```
+
+Les pages HTML chargent leur script depuis `views/scripts/` comme modules ES. Ces scripts importent les fonctions de coordination depuis `controller/`; les règles métier sans dépendance à l’interface restent dans `controller/services/`. `package.json` reste en CommonJS pour que le processus principal conserve ses `require`. `main.js` garde la création de fenêtre et les handlers IPC; `controller/services/` gère les fichiers JSON et normalise les préférences.
 
 ## Compilation
 

@@ -1,22 +1,11 @@
 /**
  * Types métier partagés pour la documentation ; aucune importation à l’exécution.
- * @typedef {import('../types').Task} Task
- * @typedef {import('../types').AgendaTask} AgendaTask
- * @typedef {import('../types').AgendaIndex} AgendaIndex
+ * @typedef {import('../../controller/types').Task} Task
+ * @typedef {import('../../controller/types').AgendaTask} AgendaTask
+ * @typedef {import('../../controller/types').AgendaIndex} AgendaIndex
  */
-/* ============================================================
-   CONFIG : adapte ces noms à la structure de tes tâches
-   ============================================================ */
-const CONFIG = {
-  fields: {
-    title: 'name',              // nom de la tâche
-    category: 'category',       // "Professionnel" ou "Personnel"
-    start: 'start',             // date de début   (YYYY-MM-DD)
-    end: 'end',                 // date de fin     (YYYY-MM-DD)
-    deadline: 'deadline'        // deadline        (YYYY-MM-DD)
-  }
-};
-
+import { getAgendaIndex } from "../../controller/tache.js";
+import { onTasksChanged, readData } from "../../controller/app-data.js";
 const VIEWS = ['week', 'month', 'year'];           // du plus zoomé au moins zoomé : index 0 = semaine
 const VIEW_NAMES = { week: 'Semaine', month: 'Mois', year: 'Année' };
 
@@ -89,42 +78,7 @@ let cachedTasks = [];
  * @returns {AgendaIndex} Tâches d’affichage regroupées par date YYYY-MM-DD.
  * @description Types utilisés : AgendaIndex, Set<string>, string, number.
  */
-function buildIndex() {
-  const f = CONFIG.fields, index = {};
-  cachedTasks.forEach(
-    /**
-     * Ajoute la tâche au jour indexé en indiquant si ce jour est son échéance.
-     * @param {Task} t - Tâche courante.
-     * @returns {void} Aucune valeur de retour ; les effets éventuels portent sur l’état ou le DOM.
-     * @description Types utilisés : Task, void, Set<string>, string, number.
-     */
-    t => {
-    if (t.archive === true) return;
-    const start = parse(t[f.start]), end = parse(t[f.end]), dl = parse(t[f.deadline]);
-    const days = new Set();                         // Set = jamais deux fois la même tâche le même jour
-    if (start && end) {
-      const [a, b] = start <= end ? [start, end] : [end, start];
-      for (let d = a; d <= b; d = addDays(d, 1)) days.add(fmt(d));
-    } else if (start || end) {
-      days.add(fmt(start || end));
-    }
-    if (dl) days.add(fmt(dl));
-    if (!days.size) return;                         // aucune date : pas dans l'agenda
-
-    const cat = /^pro/i.test(String(t[f.category] || '')) ? 'pro' : 'perso';
-    const title = t[f.title] || t.name || t.text || '(sans titre)';
-    const priority = ['urgent', 'moyen', 'standard'].includes(t.priority) ? t.priority : 'standard';
-    days.forEach(
-      /**
-       * Ajoute la tâche au jour indexé en indiquant si ce jour est son échéance.
-       * @param {string} k - Texte ou clé de l’élément courant.
-       * @returns {number} Valeur calculée par le traitement.
-       * @description Types utilisés : string, number.
-       */
-      k => (index[k] = index[k] || []).push({ title, cat, priority, isDeadline: !!dl && k === fmt(dl) }));
-  });
-  return index;
-}
+function buildIndex() { return getAgendaIndex(cachedTasks); }
 
 /**
  * Filtre les tâches d’un jour selon les catégories cochées dans le calendrier.
@@ -520,7 +474,7 @@ $('calendar').addEventListener('wheel',
 
 
 let receivedTaskUpdate = false;
-window.tplanData.onTasksChanged?.(
+onTasksChanged(
   /**
    * Actualise les tâches en mémoire et leur affichage après une notification Electron.
    * @param {Task[]|Record<string, Task>} tasks - Tâches reçues du stockage ou de la notification.
@@ -532,7 +486,7 @@ window.tplanData.onTasksChanged?.(
   cachedTasks = Array.isArray(tasks) ? tasks : Object.values(tasks || {});
   render();
 });
-window.tplanData.read('tasks').then(
+readData('tasks').then(
   /**
    * Poursuit le traitement après résolution de l’opération précédente.
    * @param {Task[]|Record<string, Task>} raw - Tâches reçues du stockage ou de la notification.
@@ -544,4 +498,3 @@ window.tplanData.read('tasks').then(
   cachedTasks = Array.isArray(raw) ? raw : Object.values(raw || {});
   render();
 });
-

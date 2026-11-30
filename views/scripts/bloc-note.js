@@ -1,9 +1,10 @@
 /**
  * Types métier partagés pour la documentation ; aucune importation à l’exécution.
- * @typedef {import('../types').Note} Note
- * @typedef {import('../types').JsonValue} JsonValue
+ * @typedef {import('../../controller/types').Note} Note
+ * @typedef {import('../../controller/types').JsonValue} JsonValue
  */
 "use strict";
+import { createNote, diagnoseStorage, readNotes, updateNote, writeNotes } from "../../controller/bloc-note.js";
 
     const list = document.getElementById("liste");
     const count = document.getElementById("compteur");
@@ -28,8 +29,7 @@
      * @description Types utilisés : Promise<Note[]>, string, Note.
      */
     async function loadNotes() {
-      const saved = await window.tplanData.read("notes");
-      return Array.isArray(saved) ? saved : [];
+      return readNotes();
     }
 
     /**
@@ -40,7 +40,7 @@
      */
     async function saveNotes() {
       try {
-        await window.tplanData.write("notes", notes);
+        await writeNotes(notes);
       } catch (error) {
         console.error("Impossible d'enregistrer les notes :", error);
         throw error;
@@ -242,7 +242,6 @@
       const content = contentInput.value.trim();
       if (!title || !content) return;
 
-      const timestamp = new Date().toISOString();
       if (editingId) {
         const note = notes.find(
           /**
@@ -252,9 +251,9 @@
            * @description Types utilisés : Note, boolean.
            */
           (item) => item.id === editingId);
-        if (note) Object.assign(note, { title, content, updatedAt: timestamp });
+        if (note) Object.assign(note, updateNote(note, { title, content }));
       } else {
-        notes.unshift({ id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, title, content, updatedAt: timestamp });
+        notes.unshift(createNote({ title, content }, crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`));
       }
       try {
         await saveNotes();
@@ -289,7 +288,7 @@
         let details = error.message || String(error);
 
         try {
-          details += "\n" + JSON.stringify(await window.tplanData.diagnose());
+          details += "\n" + JSON.stringify(await diagnoseStorage());
         } catch (diagnosticError) {
           details += "\nAPI diagnostic unavailable: " + diagnosticError.message;
         }
