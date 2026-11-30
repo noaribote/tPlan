@@ -1,5 +1,5 @@
 footer {
-  position: absolute;
+  position: fixed;
   bottom: 10px;
   right: 10px;
 }
@@ -21,6 +21,19 @@ footer button:hover {
 
 footer button:focus {
   transform: scale(0.9);
+}
+
+#toggleEditMode {
+  position: fixed;
+  top: 10px;
+  right: 60px;
+  z-index: 99;
+}
+
+#toggleSpotify {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
 }
 
 footer button i.cib-spotify {
@@ -73,9 +86,9 @@ footer button i.fa-upload {
 }
 
 footer .spotify {
-  position: absolute;
-  right: 55px;
-  bottom: 55px;
+  position: fixed;
+  left: 15px;
+  bottom: 65px;
   width: min(320px, calc(100vw - 40px));
   padding: 10px;
   border-radius: 12px;
