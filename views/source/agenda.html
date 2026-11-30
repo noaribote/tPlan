@@ -1,38 +1,38 @@
 <!DOCTYPE html>
 <html lang="fr-FR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
-  <link rel="stylesheet" href="../../assets/css/source/agenda.css">
-  <link rel="stylesheet" href="../../assets/css/source/media.css">
-</head>
-<body>
-  <header class="topbar">
-    <div class="nav">
-      <button id="prev" aria-label="Précédent">‹</button>
-      <button id="today">Aujourd'hui</button>
-      <button id="next" aria-label="Suivant">›</button>
-      <h1 id="title"></h1>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link rel="stylesheet" href="../../assets/css/source/agenda.css">
+    <link rel="stylesheet" href="../../assets/css/source/media.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="nav">
+        <button id="prev" aria-label="Précédent">‹</button>
+        <button id="today">Aujourd'hui</button>
+        <button id="next" aria-label="Suivant">›</button>
+        <h1 id="title"></h1>
+      </div>
+      <div class="filters">
+        <label class="chip pro"><input type="checkbox" id="chk-pro" checked> Professionnel</label>
+        <label class="chip perso"><input type="checkbox" id="chk-perso" checked> Personnel</label>
+      </div>
+    </header>
+
+    <div class="calendar-frame">
+      <main id="calendar"></main>
+      <div id="calendar-scrollbar" aria-hidden="true">
+        <div id="calendar-scrollbar-thumb"></div></div>
     </div>
-    <div class="filters">
-      <label class="chip pro"><input type="checkbox" id="chk-pro" checked> Professionnel</label>
-      <label class="chip perso"><input type="checkbox" id="chk-perso" checked> Personnel</label>
-    </div>
-  </header>
 
-  <div class="calendar-frame">
-    <main id="calendar"></main>
-    <div id="calendar-scrollbar" aria-hidden="true"><div id="calendar-scrollbar-thumb"></div></div>
-  </div>
+    <footer class="zoombar">
+      <button id="zoom-out" aria-label="Dézoomer">−</button>
+      <span id="view-label"></span>
+      <button id="zoom-in" aria-label="Zoomer">+</button>
+    </footer>
 
-  <footer class="zoombar">
-    <button id="zoom-out" aria-label="Dézoomer">−</button>
-    <span id="view-label"></span>
-    <button id="zoom-in" aria-label="Zoomer">+</button>
-  </footer>
-
-  <script type="module" src="../scripts/agenda.js"></script>
-</body>
+    <script type="module" src="../scripts/agenda.js"></script>
+  </body>
 </html>
-

@@ -17,8 +17,8 @@ main {
   grid-template-rows: 1fr 1fr;
   gap: 20px;
   grid-template-areas:
-        "left top"
-        "left bottom";
+    "left top"
+    "left bottom";
   padding: 20px;
 }
 
@@ -135,7 +135,7 @@ main.has-expanded::before {
 }
 
 .PlacementIframes > .iframe-tile.drop-settling {
-  animation: tile-settle 280ms cubic-bezier(.2,.8,.2,1);
+  animation: tile-settle 280ms cubic-bezier(.2, .8, .2, 1);
 }
 
 .iframe-tile.expanded > iframe {
@@ -163,15 +163,29 @@ main.has-expanded::before {
   box-shadow: 0 2px 8px #0003;
 }
 
-.fullscreen-prev { left: max(2px, calc(3% - 17px)); }
-.fullscreen-next { right: max(2px, calc(3% - 17px)); }
+.fullscreen-prev {
+  left: max(2px, calc(3% - 17px));
+}
 
-.fullscreen-nav:hover { background: color-mix(in srgb, var(--chosen-accent, var(--preferences-accent, #1f7a63)) 80%, black); }
-.fullscreen-nav:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+.fullscreen-next {
+  right: max(2px, calc(3% - 17px));
+}
 
-.fullscreen-nav span {  font-size: 15px; }
+.fullscreen-nav:hover {
+  background: color-mix(in srgb, var(--chosen-accent, var(--preferences-accent, #1f7a63)) 80%, black);
+}
+
+.fullscreen-nav:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+
+.fullscreen-nav span {
+  font-size: 15px;
+}
+
 .fullscreen-nav span i {
   position: absolute;
   right: calc(50% / 2);
-  bottom: calc(50% - (15px/2));
+  bottom: calc(50% - (15px / 2));
 }

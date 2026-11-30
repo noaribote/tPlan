@@ -15,7 +15,7 @@
   --bg-color-blue: blue;
   --bg-color-black: black;
   --bg-color-white: #ffffff;
-  --boxshadow: 0 15px 40px rgba(0,0,0,0.06);
+  --boxshadow: 0 15px 40px rgba(0, 0, 0, 0.06);
 }
 
 body {
@@ -24,11 +24,16 @@ body {
   background-color: var(--bg-color-white);
 }
 
-.FlexCenter, .FlexCenter2 {
+.FlexCenter,
+.FlexCenter2 {
   display: flex;
   justify-content: center;
   align-items: center;
-} .FlexCenter {  flex-direction: column; }
+}
+
+.FlexCenter {
+  flex-direction: column;
+}
 
 ::selection {
   color: var(--bg-color-white);

@@ -21,6 +21,7 @@
 - [Démarrage rapide](#démarrage-rapide)
 - [Utilisation](#utilisation)
 - [Structure du projet](#structure-du-projet)
+- [Vérifications et révision](#vérifications-et-révision)
 - [Compilation](#compilation)
 - [Licence](#licence)
 - [Auteurs](#auteurs)
@@ -34,7 +35,7 @@ tPlan regroupe les tâches, les échéances et les notes dans un tableau de bord
 
 - Création et suivi de tâches avec description, priorité, catégorie, statut et dates.
 - Organisation des tâches en catégories professionnelles et personnelles, avec archivage.
-- Affichage des tâches et échéances dans un agenda mensuel.
+- Affichage des tâches et échéances dans un agenda avec vues semaine, mois et année.
 - Bloc-notes pour conserver des notes personnelles.
 - Tableau de bord avec panneaux déplaçables et affichage agrandi.
 - Personnalisation du thème, de la couleur d’accent et de la disposition des panneaux.
@@ -123,6 +124,22 @@ Les tâches peuvent être créées et organisées depuis le panneau Tâches. Leu
 ```
 
 Les pages HTML chargent leur script depuis `views/scripts/` comme modules ES. Ces scripts importent les fonctions de coordination depuis `controller/`; les règles métier sans dépendance à l’interface restent dans `controller/services/`. `package.json` reste en CommonJS pour que le processus principal conserve ses `require`. `main.js` garde la création de fenêtre et les handlers IPC; `controller/services/` gère les fichiers JSON et normalise les préférences.
+
+## Vérifications et révision
+
+```sh
+npm test
+npm run test:syntax
+npm run test:ui
+```
+
+Les tests de l’interface ouvrent Electron sur une copie temporaire et des données fictives.
+Ils ne modifient pas le dossier `model/` du projet. Les requêtes Spotify sont bloquées pendant
+ces tests ; la lecture réelle dépend du service externe.
+
+Le guide [REVISION_ORAL.md](REVISION_ORAL.md) explique les fichiers, les fonctionnalités,
+les fonctions importantes et les notions à préparer pour la présentation.
+Le [suivi du projet](docs/project/PLAN.md) précise le périmètre et les vérifications.
 
 ## Compilation
 
