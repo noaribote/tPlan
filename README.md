@@ -50,6 +50,9 @@ tPlan regroupe les tâches, les échéances et les notes dans un tableau de bord
 | Interface | HTML, CSS, JavaScript |
 | Communication entre processus | Electron IPC et `contextBridge` |
 | Stockage | Fichiers JSON locaux |
+| Synchronisation | API Google Sheets v4 (REST avec `fetch`) |
+| Authentification Google | OAuth 2.0 pour application de bureau avec PKCE |
+| Protection des jetons | `safeStorage` d’Electron |
 | Icônes | Font Awesome, CoreUI Icons |
 | Création des installateurs | electron-builder |
 
