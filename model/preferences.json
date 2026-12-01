@@ -1,7 +1,7 @@
 {
   "theme": "clair",
-  "color": "noir",
-  "grid": "colonnes",
+  "color": "vert",
+  "grid": "actuel",
   "positions": {
     "agenda": "bottom-right",
     "taches": "left",

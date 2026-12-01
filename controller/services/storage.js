@@ -11,6 +11,7 @@ function createStorageService(options) {
   const BrowserWindow = options.BrowserWindow;
   const normalizePreferences = options.normalizePreferences;
   const dataFiles = options.dataFiles;
+  const onSaved = options.onSaved;
 
   // Chaque fichier possède sa file d’attente pour éviter deux écritures simultanées.
   const pendingWrites = new Map();
@@ -151,6 +152,11 @@ function createStorageService(options) {
       // Le remplacement du fichier n’a lieu qu’une fois le JSON temporaire entièrement écrit.
       await fs.writeFile(temporaryPath, JSON.stringify(savedValue, null, 2), "utf8");
       await fs.rename(temporaryPath, filePath);
+
+      if (onSaved) {
+        // La sauvegarde locale reste immédiate ; la synchronisation distante suit en arrière-plan.
+        Promise.resolve().then(function () { return onSaved(dataKey, savedValue); }).catch(function () {});
+      }
 
       if (dataKey === "tasks") {
         const windows = BrowserWindow.getAllWindows();

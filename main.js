@@ -4,7 +4,8 @@ const {
   Menu,
   ipcMain,
   shell,
-  nativeTheme
+  nativeTheme,
+  safeStorage
 } = require("electron");
 const path = require("path");
 const { realpathSync } = require("node:fs");
@@ -12,6 +13,7 @@ const { fileURLToPath } = require("node:url");
 const { createZipArchive, saveZipArchive } = require("./controller/services/export-zip");
 const { normalizePreferences } = require("./controller/services/preferences");
 const { createStorageService } = require("./controller/services/storage");
+const { createGoogleSheetsService } = require("./controller/services/google-sheets");
 
 let mainWindow;
 let modelDirectory;
@@ -30,11 +32,26 @@ const dataFiles = {
   app: "app-data.json"
 };
 
+const googleSheets = createGoogleSheetsService({
+  clientId: process.env.TPLAN_GOOGLE_CLIENT_ID || "",
+  clientSecret: process.env.TPLAN_GOOGLE_CLIENT_SECRET || "",
+  tokenPath: path.join(app.getPath("userData"), "google-sheets-token.bin"),
+  safeStorage: safeStorage,
+  openExternal: function (url) { return shell.openExternal(url); },
+  onStatus: function (status) {
+    const windows = BrowserWindow.getAllWindows();
+    for (let index = 0; index < windows.length; index++) {
+      windows[index].webContents.send("google-sheets:sync-status", status);
+    }
+  }
+});
+
 const storage = createStorageService({
   modelDirectory: modelDirectory,
   BrowserWindow: BrowserWindow,
   normalizePreferences: normalizePreferences,
-  dataFiles: dataFiles
+  dataFiles: dataFiles,
+  onSaved: googleSheets.sync
 });
 
 /**
@@ -81,6 +98,22 @@ ipcMain.handle("data:diagnose", function () {
 /** Transmet la demande de sauvegarde au service de stockage. */
 ipcMain.handle("data:write", function (event, dataKey, value) {
   return storage.write(dataKey, value);
+});
+
+/** Lance le flux OAuth Google à la demande de l’utilisateur. */
+ipcMain.handle("google-sheets:connect", async function () {
+  await googleSheets.connect();
+  const dataKeys = Object.keys(dataFiles);
+  for (let index = 0; index < dataKeys.length; index++) {
+    const dataKey = dataKeys[index];
+    await googleSheets.sync(dataKey, await storage.read(dataKey));
+  }
+  return { connected: true };
+});
+
+/** Renvoie l’état de configuration de la synchronisation Google. */
+ipcMain.handle("google-sheets:status", function () {
+  return googleSheets.status();
 });
 
 /** Prépare l’archive pour la page principale, sans exposer les chemins des fichiers. */

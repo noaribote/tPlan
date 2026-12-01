@@ -93,6 +93,7 @@ Les tâches peuvent être créées et organisées depuis le panneau Tâches. Leu
 │   ├── types.js                         # Définitions JSDoc des structures de données
 │   └── services/
 │       ├── export-zip.js                # Création ZIP native et enregistrement sans écrasement
+│       ├── google-sheets.js             # OAuth Google et synchronisation des quatre onglets
 │       ├── migrate-storage.js           # Migration de l’ancien localStorage vers les fichiers JSON
 │       ├── notes.js                     # Création, mise à jour et tri des notes
 │       ├── preferences.js               # Valeurs par défaut et normalisation des préférences
@@ -106,7 +107,7 @@ Les tâches peuvent être créées et organisées depuis le panneau Tâches. Leu
 │   │   ├── agenda.js                    # Affichage et navigation de l’agenda
 │   │   ├── bloc-note.js                 # Interface et actions du panneau de notes
 │   │   ├── dashboard.js                 # Initialisation et coordination du tableau de bord
-│   │   ├── personnalisation.js          # Thème, couleur, disposition et positions des panneaux
+│   │   ├── personnalisation.js          # Préférences et connexion Google Sheets
 │   │   ├── spotify.js                   # Affichage et commandes du lecteur Spotify
 │   │   └── tache.js                     # Interface, formulaires et actions des tâches
 │   └── source/
@@ -160,9 +161,9 @@ Les tâches peuvent être créées et organisées depuis le panneau Tâches. Leu
 
 ### Rôle des principales zones
 
-- **`main.js` — processus principal :** choisit l’emplacement des données (dossier `model/` en développement, dossier utilisateur de l’application après installation), crée la fenêtre, configure Electron et reçoit les demandes IPC. Il vérifie aussi que l’export est demandé depuis la page principale avant de créer l’archive.
+- **`main.js` — processus principal :** choisit l’emplacement des données (dossier `model/` en développement, dossier utilisateur de l’application après installation), crée la fenêtre, configure Electron et reçoit les demandes IPC. Il vérifie aussi que l’export est demandé depuis la page principale avant de créer l’archive, et coordonne la connexion OAuth Google.
 - **`controller/` — coordination côté interface :** fournit aux scripts des pages des fonctions adaptées au domaine. Ces modules relient les actions d’interface au pont Electron et aux règles métier ; ils n’accèdent pas directement au système de fichiers.
-- **`controller/services/` — services partagés :** contient les règles de transformation des notes et tâches, la normalisation des préférences, la persistance JSON, la migration et l’export ZIP. Le preload n’expose que des opérations précises, sans donner accès à Node.js au renderer.
+- **`controller/services/` — services partagés :** contient les règles de transformation des notes et tâches, la normalisation des préférences, la persistance JSON, la migration, l’export ZIP et la synchronisation Google Sheets. Le preload n’expose que des opérations précises, sans donner accès à Node.js au renderer.
 - **`views/` — interface :** `home.html` assemble les panneaux. Les fragments de `source/` portent leur structure ; les modules ES de `scripts/` gèrent les interactions et le rendu.
 - **`assets/` — présentation et identité visuelle :** les feuilles CSS sont réparties entre la structure générale et les panneaux ; les images contiennent les variantes du logo utilisées par l’interface et la compilation.
 - **`model/` — données locales de développement :** contient les quatre fichiers JSON suivis dans le dépôt. En version installée, les écritures se font dans le répertoire de données utilisateur, pour ne pas dépendre du dossier d’installation.
@@ -180,14 +181,32 @@ Module de coordination (controller/*.js)
         │
         ▼
 API limitée du preload (window.tplanData)
-        │  IPC : data:read, data:write, data:diagnose, data:export
+        │  IPC : data:read, data:write, data:diagnose, data:export, google-sheets:connect
         ▼
 Processus principal (main.js) ──► service de stockage ──► fichiers JSON
+                 │ après une sauvegarde réussie
+                 └──► service OAuth/Sheets ──► onglet correspondant du tableur
 ```
 
 Le processus principal est le seul à lire et écrire les fichiers. Les écritures sont mises en file par fichier ; les préférences sont normalisées avant sauvegarde et une mise à jour des tâches peut notifier les panneaux ouverts. L’export ZIP est limité à `notes.json`, `tasks.json`, `preferences.json` et `app-data.json`, et crée un nouveau nom dans Téléchargements si un export du jour existe déjà.
 
 Les scripts d’interface sont des modules ES. Le processus principal, le preload et les services Node utilisent CommonJS (`package.json` définit `"type": "commonjs"`).
+
+## Synchronisation Google Sheets
+
+La synchronisation est unidirectionnelle : après connexion avec le bouton Google situé à côté de Spotify, tPlan envoie ses sauvegardes locales vers les onglets existants `tasks`, `notes`, `preferences` et `app-data` du tableur configuré dans `controller/services/google-sheets.js`. La première connexion synchronise les quatre fichiers JSON. Ensuite, chaque sauvegarde locale remplace les valeurs de l’onglet correspondant ; les modifications faites dans Sheets ne sont pas importées dans tPlan.
+
+Les listes de tâches et de notes utilisent une ligne par élément. Les commentaires des tâches sont stockés comme JSON dans une cellule. Les préférences tiennent sur une ligne, avec les positions de panneaux aplaties. L’onglet `app-data` contient une ligne par propriété, dont le lien Spotify. Aucun CSV n’est produit.
+
+Pour activer OAuth, créez un projet Google Cloud, activez Google Sheets API, puis créez un identifiant OAuth de type **Application pour ordinateur**. Lancez tPlan avec `TPLAN_GOOGLE_CLIENT_ID` défini sur l’identifiant obtenu. Le secret client fourni avec un client OAuth de bureau est un identifiant public (il ne protège pas l’application) ; s’il est renseigné, tPlan le lit depuis `TPLAN_GOOGLE_CLIENT_SECRET`. Sous PowerShell :
+
+```powershell
+$env:TPLAN_GOOGLE_CLIENT_ID = "votre-identifiant.apps.googleusercontent.com"
+$env:TPLAN_GOOGLE_CLIENT_SECRET = "votre-secret-client"
+npm start
+```
+
+Cliquez sur le bouton Google à côté de Spotify et autorisez l’accès dans le navigateur. Les jetons sont conservés chiffrés par le stockage sécurisé du système. Le compte connecté doit avoir les droits de modification sur le tableur. Le client OAuth doit être configuré dans Google Cloud avant la connexion ; tant qu’il ne l’est pas, les données restent enregistrées localement, sans synchronisation distante. Le survol du bouton indique l’état ou l’erreur de synchronisation.
 
 ## Vérifications et révision
 

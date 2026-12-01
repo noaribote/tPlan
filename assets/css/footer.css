@@ -36,6 +36,23 @@ footer button:focus {
   left: 10px;
 }
 
+#connecterGoogleSheets {
+  position: fixed;
+  bottom: 10px;
+  left: 60px;
+  background: rgb(0, 0, 0);
+  color: #ffffff;
+}
+
+#connecterGoogleSheets:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+footer button i.fa-google {
+  font-size: 23px;
+}
+
 footer button i.cib-spotify {
   color: #1ed760;
   font-size: 30px;

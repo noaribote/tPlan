@@ -17,6 +17,23 @@ contextBridge.exposeInMainWorld("tplanData", {
     return ipcRenderer.invoke("data:write", dataKey, value);
   },
 
+  /** Connecte le compte Google choisi par l’utilisateur. */
+  connectGoogleSheets: function () {
+    return ipcRenderer.invoke("google-sheets:connect");
+  },
+
+  /** Lit l’état de la connexion Google Sheets. */
+  googleSheetsStatus: function () {
+    return ipcRenderer.invoke("google-sheets:status");
+  },
+
+  /** Reçoit l’état des synchronisations déclenchées après sauvegarde. */
+  onGoogleSheetsSyncStatus: function (handleStatus) {
+    return ipcRenderer.on("google-sheets:sync-status", function (event, status) {
+      handleStatus(status);
+    });
+  },
+
   /** Demande au processus principal le diagnostic des fichiers de données. */
   diagnose: function () {
     return ipcRenderer.invoke("data:diagnose");

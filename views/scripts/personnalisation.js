@@ -10,9 +10,47 @@ const preferencesDialog = document.getElementById("personnalisation");
 const openPreferencesButton = document.getElementById("ouvrirPersonnalisation");
 const dashboardGrid = document.querySelector(".PlacementIframes");
 const saveStatus = document.getElementById("preferencesStatut");
+const connectGoogleSheetsButton = document.getElementById("connecterGoogleSheets");
 const themeStylesheet = new URL("../assets/css/nav.css", document.baseURI).href;
 let selectedTheme = "clair";
 let selectedColor = "violet";
+
+/** Affiche l’état de préparation du compte Google. */
+async function refreshGoogleSheetsStatus() {
+  try {
+    const status = await window.tplanData.googleSheetsStatus();
+    if (!status.configured) {
+      connectGoogleSheetsButton.disabled = true;
+      connectGoogleSheetsButton.title = "Configurez d’abord l’identifiant OAuth Google";
+    } else if (status.connected) {
+      connectGoogleSheetsButton.title = "Reconnecter le compte Google";
+    } else {
+      connectGoogleSheetsButton.title = "Connecter mon compte Google";
+    }
+  } catch (error) {
+    connectGoogleSheetsButton.title = error.message || "Impossible de vérifier la connexion Google.";
+  }
+}
+
+/** Ouvre le consentement Google puis actualise l’état de synchronisation. */
+connectGoogleSheetsButton.addEventListener("click", async function () {
+  connectGoogleSheetsButton.disabled = true;
+  connectGoogleSheetsButton.title = "Connexion à Google en cours…";
+  try {
+    await window.tplanData.connectGoogleSheets();
+    connectGoogleSheetsButton.title = "Reconnecter le compte Google";
+  } catch (error) {
+    connectGoogleSheetsButton.title = error.message || "La connexion Google a échoué.";
+  } finally {
+    connectGoogleSheetsButton.disabled = false;
+  }
+});
+
+refreshGoogleSheetsStatus();
+
+window.tplanData.onGoogleSheetsSyncStatus(function (status) {
+  connectGoogleSheetsButton.title = status.message;
+});
 
 /**
  * Sauvegarde les choix modifiés et indique si l’enregistrement a réussi.
