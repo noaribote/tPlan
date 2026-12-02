@@ -3,8 +3,8 @@
   "color": "vert",
   "grid": "actuel",
   "positions": {
-    "agenda": "bottom-right",
-    "taches": "left",
-    "bloc-note": "top-right"
+    "agenda": "left",
+    "taches": "top-right",
+    "bloc-note": "bottom-right"
   }
 }

@@ -7,7 +7,7 @@
 ![Plateformes](https://img.shields.io/badge/plateformes-Windows%20%7C%20macOS%20%7C%20Linux-blue)
 ![Statut](https://img.shields.io/badge/statut-fonctionnel-brightgreen)
 
-![Capture](public/app.webp)
+![Capture](public/app.png)
 
 </div>
 
@@ -146,7 +146,7 @@ Les tâches peuvent être créées et organisées depuis le panneau Tâches. Leu
 │   ├── preferences.json                # Préférences enregistrées en développement
 │   └── tasks.json                      # Tâches enregistrées en développement
 ├── public/
-│   └── app.webp                        # Capture de l’application utilisée dans le README
+│   └── app.png                         # Capture de l’application utilisée dans le README
 ├── tests/
 │   ├── check-syntax.cjs                # Vérification syntaxique des scripts de l’interface
 │   ├── export.test.cjs                 # Tests de création et sauvegarde des archives ZIP

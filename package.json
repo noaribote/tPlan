@@ -52,7 +52,7 @@
       "name": "MEZA FLOR Luis fernando"
     }
   ],
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
     "electron": "^42.11.18",
